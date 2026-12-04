@@ -39,6 +39,7 @@ extension Swift::Optional.Prisms {
                 switch source {
                 case .none:
                     return .left(.none)
+
                 case .some(let wrapped):
                     let result = prism.match(wrapped)
                     switch result {

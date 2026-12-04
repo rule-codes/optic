@@ -33,6 +33,7 @@ private struct `Case optics support borrowed folding and consuming matching` {
             case .value(let token):
                 visit(token)
                 return true
+
             case .other:
                 return false
             }

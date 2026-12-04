@@ -72,6 +72,7 @@ where
         switch consume decomposition {
         case .left(let target):
             return target
+
         case .right((let focus, let reconstruct)):
             return reconstruct(transform(focus))
         }

@@ -123,11 +123,13 @@ where
                 switch consume outer {
                 case .left(let target):
                     return .left(target)
+
                 case .right(let focus):
                     let inner = second.match(focus)
                     switch consume inner {
                     case .left(let replacement):
                         return .left(first.embed(replacement))
+
                     case .right(let nextFocus):
                         return .right(nextFocus)
                     }
@@ -178,11 +180,13 @@ where
             switch consume outer {
             case .left(let target):
                 return .left(target)
+
             case .right((let focus, let reconstruct)):
                 let inner = second.decompose(focus)
                 switch consume inner {
                 case .left(let replacement):
                     return .left(reconstruct(replacement))
+
                 case .right((let nextFocus, let nextReconstruct)):
                     return .right(
                         (
@@ -280,6 +284,7 @@ where
             switch consume result {
             case .left(let target):
                 return .left(target)
+
             case .right(let focus):
                 return .right((focus: focus, reconstruct: prism.embed))
             }

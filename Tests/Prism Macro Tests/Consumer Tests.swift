@@ -145,6 +145,7 @@
         switch consume matched {
         case .right:
             break
+
         case .left:
             Issue.record("Expected the noncopyable tuple payload to match")
         }
@@ -282,6 +283,7 @@
         switch consume extracted {
         case .some:
             break
+
         case .none:
             Issue.record("Expected consuming extraction to preserve the linear payload")
         }

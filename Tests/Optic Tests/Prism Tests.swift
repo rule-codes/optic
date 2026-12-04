@@ -36,6 +36,7 @@ private func observe(
     switch consume result {
     case .right(let token):
         .value(token.value)
+
     case .left(let choice):
         switch consume choice {
         case .value(let token): .value(token.value)

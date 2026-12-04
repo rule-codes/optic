@@ -126,6 +126,7 @@ where Target: Copyable {
             switch result {
             case .left(let target):
                 return .init(focuses: [], reconstruct: { _ in target })
+
             case .right(let focus):
                 return .init(
                     focuses: [focus],
@@ -144,6 +145,7 @@ where Target: Copyable {
             switch decomposition {
             case .left(let target):
                 return .init(focuses: [], reconstruct: { _ in target })
+
             case .right((let focus, let reconstruct)):
                 return .init(
                     focuses: [focus],

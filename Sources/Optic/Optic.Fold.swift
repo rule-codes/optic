@@ -66,6 +66,7 @@ where
             switch consume result {
             case .left:
                 return false
+
             case .right(let focus):
                 body(focus)
                 return true
@@ -79,6 +80,7 @@ where
             switch consume decomposition {
             case .left:
                 return false
+
             case .right((let focus, _)):
                 body(focus)
                 return true

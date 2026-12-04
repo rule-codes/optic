@@ -113,6 +113,7 @@ private struct `Optic capabilities preserve input ownership and result lifetimes
                             }
                         )
                     )
+
                 case .empty:
                     .left(LinearResult(value: -1))
                 }
@@ -143,6 +144,7 @@ private struct `Optic capabilities preserve input ownership and result lifetimes
                             reconstruct: { .init(value: $0.value) }
                         )
                     )
+
                 case .empty:
                     .left(LinearResult(value: -1))
                 }

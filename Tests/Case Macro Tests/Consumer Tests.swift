@@ -38,6 +38,7 @@
         case .right(let pair):
             #expect(pair.0 == 1)
             #expect(pair.1 == "one")
+
         case .left:
             Issue.record("Expected the pair case to match")
         }

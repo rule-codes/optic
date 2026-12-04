@@ -56,9 +56,12 @@
             let embed: String
             switch coproductCase.parameters.count {
             case 0: embed = "{ _ in .\(name) }"
+
             case 1 where analysis.isSingleCase && !analysis.isCopyableSuppressed:
                 embed = "\(whole).\(name)"
+
             case 1: embed = "{ .\(name)(\(coproductCase.constructorArguments(["$0"]))) }"
+
             default:
                 let binding = analysis.isCopyableSuppressed ? "payload" : "$0"
                 let projected = coproductCase.parameters.indices.map { "\(binding).\($0)" }

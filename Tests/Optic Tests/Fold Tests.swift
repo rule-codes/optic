@@ -30,6 +30,7 @@ private struct `Folds preserve borrowed focus visits through weakening and compo
         case .value(let token):
             visit(token)
             return true
+
         case .other:
             return false
         }

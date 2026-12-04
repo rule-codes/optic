@@ -36,6 +36,7 @@ func expectPrismLaws<Whole: Equatable, Part: Equatable>(
     switch prism.match(whole) {
     case .left(let unmatched):
         #expect(unmatched == whole)
+
     case .right(let matched):
         #expect(prism.embed(matched) == whole)
     }

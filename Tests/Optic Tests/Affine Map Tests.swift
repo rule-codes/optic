@@ -19,6 +19,7 @@ private struct `Affine mapping transforms matching focuses and nonmatching targe
             switch $0 {
             case .value(let value):
                 .right((focus: value, reconstruct: AffineChoice<String>.value))
+
             case .empty:
                 .left(.empty)
             }
