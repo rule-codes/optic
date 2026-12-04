@@ -44,10 +44,6 @@ extension Optic.Traversal {
         decompose(source).focuses
     }
 
-    public func count(_ source: consuming Source) -> Int {
-        get(source).count
-    }
-
     public func isEmpty(_ source: consuming Source) -> Bool {
         get(source).isEmpty
     }

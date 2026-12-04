@@ -5,7 +5,8 @@ where
     Focus: ~Copyable & Escapable,
     Replacement: ~Copyable & ~Escapable
 {
-    public func asAffine() -> Optic<Source, Target, Focus, Replacement>.Affine {
+    /// The same match and embed as an `Optic.Affine`, whose reconstruction ignores the source.
+    public var affine: Optic<Source, Target, Focus, Replacement>.Affine {
         .init { source in
             switch self.match(source) {
             case .left(let target): return .left(target)

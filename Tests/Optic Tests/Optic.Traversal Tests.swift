@@ -67,11 +67,11 @@ struct `Traversals preserve focus order through updates composition and conversi
     }
 
     @Test
-    func `count returns number of focused elements`() {
+    func `get returns one focus for each element`() {
         let each: TestTraversal<[Int], Int> = .each
 
-        #expect(each.count([1, 2, 3]) == 3)
-        #expect(each.count([]) == 0)
+        #expect(each.get([1, 2, 3]).count == 3)
+        #expect(each.get([]).isEmpty)
     }
 
     @Test

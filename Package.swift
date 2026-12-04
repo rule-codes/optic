@@ -13,22 +13,19 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Optic Algebra Integration", targets: ["Optic Algebra Integration"]),
         .library(name: "Optic", targets: ["Optic"]),
-
-        .library(name: "Optic Foundation Integration", targets: ["Optic Foundation Integration"]),
-        .library(name: "Optic Test Support", targets: ["Optic Test Support"]),
-        .library(name: "Case Macro", targets: ["Case Macro"]),
-        .library(name: "Field Macro", targets: ["Field Macro"]),
-        .library(name: "Fold Macro", targets: ["Fold Macro"]),
-        .library(name: "Isomorphism Macro", targets: ["Isomorphism Macro"]),
-        .library(name: "Lens Macro", targets: ["Lens Macro"]),
-        .library(name: "Prism Macro", targets: ["Prism Macro"]),
-        .library(name: "Traversal Macro", targets: ["Traversal Macro"]),
+        .library(name: "Optic Algebra Integration", targets: ["Optic Algebra Integration"]),
+        .library(name: "Optic Case Macro", targets: ["Optic Case Macro"]),
+        .library(name: "Optic Field Macro", targets: ["Optic Field Macro"]),
+        .library(name: "Optic Fold Macro", targets: ["Optic Fold Macro"]),
+        .library(name: "Optic Isomorphism Macro", targets: ["Optic Isomorphism Macro"]),
+        .library(name: "Optic Lens Macro", targets: ["Optic Lens Macro"]),
+        .library(name: "Optic Prism Macro", targets: ["Optic Prism Macro"]),
+        .library(name: "Optic Traversal Macro", targets: ["Optic Traversal Macro"]),
     ],
     traits: [
         .trait(name: "Bifunctor", description: "Bifunctor distributivity isomorphism in Optic Algebra Integration"),
-        .trait(name: "Coproduct", description: "Coproduct-backed macros (Case, Fold, Prism)"),
+        .trait(name: "Macro", description: "The macros of the Optic <Kind> Macro products and their implementation"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/bifunctor", branch: "main"),
@@ -41,15 +38,23 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/coproduct", branch: "main"),
     ],
     targets: [
-        .testTarget(
-            name: "Optic Algebra Integration Tests",
+        .target(
+            name: "Optic",
             dependencies: [
-                .target(name: "Optic Algebra Integration"),
-                .target(name: "Lens Macro"),
-                .target(name: "Isomorphism Macro"),
-                .target(name: "Prism Macro"),
-                .product(name: "Algebra Test Support", package: "algebra"),
-            ]
+                .product(name: "Either", package: "either")
+            ],
+            path: "Sources/Optic",
+            swiftSettings: [.enableExperimentalFeature("MoveOnlyTuples")]
+        ),
+        .testTarget(
+            name: "Optic Tests",
+            dependencies: [
+                .target(name: "Optic"),
+                .product(name: "Either", package: "either"),
+            ],
+            path: "Tests/Optic Tests",
+            resources: [.copy("Fixtures")],
+            swiftSettings: [.enableExperimentalFeature("MoveOnlyTuples")]
         ),
         .target(
             name: "Optic Algebra Integration",
@@ -59,245 +64,127 @@ let package = Package(
                 .product(name: "Bifunctor", package: "bifunctor"),
             ]
         ),
-        .target(
-            name: "Optic",
+        .testTarget(
+            name: "Optic Algebra Integration Tests",
             dependencies: [
-                .product(name: "Either", package: "either")
-            ],
-            path: "Sources/Optic",
-            swiftSettings: [.enableExperimentalFeature("MoveOnlyTuples")]
+                .target(name: "Optic Algebra Integration"),
+                .target(name: "Optic Lens Macro"),
+                .target(name: "Optic Isomorphism Macro"),
+                .target(name: "Optic Prism Macro"),
+                .product(name: "Algebra Test Support", package: "algebra"),
+            ]
         ),
-
-        .target(
-            name: "Optic Foundation Integration",
+        .macro(
+            name: "Optic Macro Plugin",
             dependencies: [
-                .target(name: "Optic")
-            ],
-            path: "Sources/Optic Foundation Integration"
+                .product(name: "Coproduct Syntax", package: "coproduct"),
+                .product(name: "Type Algebra Syntax", package: "algebra"),
+                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
+                .product(name: "SwiftDiagnostics", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+            ]
         ),
         .target(
-            name: "Optic Test Support",
+            name: "Optic Case Macro",
             dependencies: [
-                .target(name: "Optic")
-            ],
-            path: "Tests/Support"
+                .target(name: "Optic Macro Plugin"),
+                .target(name: "Optic"),
+                .target(name: "Optic Fold Macro"),
+                .target(name: "Optic Prism Macro"),
+            ]
         ),
         .testTarget(
-            name: "Optic Tests",
+            name: "Optic Case Macro Tests",
             dependencies: [
+                .target(name: "Optic Case Macro"),
+                .target(name: "Optic Macro Plugin"),
+            ]
+        ),
+        .target(
+            name: "Optic Field Macro",
+            dependencies: [
+                .target(name: "Optic Macro Plugin"),
+                .target(name: "Optic"),
+            ]
+        ),
+        .testTarget(
+            name: "Optic Field Macro Tests",
+            dependencies: [
+                .target(name: "Optic Field Macro"),
+                .target(name: "Optic Macro Plugin"),
+                .target(name: "Optic"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+            ]
+        ),
+        .target(
+            name: "Optic Fold Macro",
+            dependencies: [
+                .target(name: "Optic Macro Plugin"),
+                .target(name: "Optic"),
+            ]
+        ),
+        .testTarget(
+            name: "Optic Fold Macro Tests",
+            dependencies: [
+                .target(name: "Optic Fold Macro"),
+                .target(name: "Optic Macro Plugin"),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+            ]
+        ),
+        .target(
+            name: "Optic Isomorphism Macro",
+            dependencies: [
+                .target(name: "Optic Macro Plugin"),
+                .target(name: "Optic"),
+            ]
+        ),
+        .testTarget(
+            name: "Optic Isomorphism Macro Tests",
+            dependencies: [
+                .target(name: "Optic Isomorphism Macro"),
+                .target(name: "Optic Macro Plugin"),
+                .target(name: "Optic"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+            ]
+        ),
+        .target(
+            name: "Optic Lens Macro",
+            dependencies: [
+                .target(name: "Optic Macro Plugin"),
+                .target(name: "Optic"),
+            ]
+        ),
+        .testTarget(
+            name: "Optic Lens Macro Tests",
+            dependencies: [
+                .target(name: "Optic Lens Macro"),
+                .target(name: "Optic Macro Plugin"),
+                .target(name: "Optic"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+            ]
+        ),
+        .target(
+            name: "Optic Prism Macro",
+            dependencies: [
+                .target(name: "Optic Macro Plugin"),
                 .target(name: "Optic"),
                 .product(name: "Either", package: "either"),
-                .target(name: "Optic Test Support"),
-            ],
-            path: "Tests/Optic Tests",
-            resources: [.copy("Fixtures")],
-            swiftSettings: [.enableExperimentalFeature("MoveOnlyTuples")]
-        ),
-        .target(
-            name: "Case Macro Core",
-            dependencies: [
-                .product(name: "Coproduct Syntax", package: "coproduct"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-            ]
-        ),
-        .macro(
-            name: "Case Macro Plugin",
-            dependencies: [
-                .target(name: "Case Macro Core"),
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
-            ]
-        ),
-        .target(
-            name: "Case Macro",
-            dependencies: [
-                .target(name: "Case Macro Plugin"),
-                .target(name: "Fold Macro"),
-                .target(name: "Optic"),
-                .target(name: "Prism Macro"),
             ]
         ),
         .testTarget(
-            name: "Case Macro Tests",
+            name: "Optic Prism Macro Tests",
             dependencies: [
-                .target(name: "Case Macro"),
-                .target(name: "Case Macro Plugin"),
-                .target(name: "Fold Macro Plugin"),
-                .target(name: "Prism Macro Plugin"),
-            ]
-        ),
-        .target(
-            name: "Field Macro Core",
-            dependencies: [
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-            ]
-        ),
-        .macro(
-            name: "Field Macro Plugin",
-            dependencies: [
-                .target(name: "Field Macro Core"),
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftDiagnostics", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
-            ]
-        ),
-        .target(
-            name: "Field Macro",
-            dependencies: [
-                .target(name: "Field Macro Plugin"),
-                .target(name: "Optic"),
-            ]
-        ),
-        .testTarget(
-            name: "Field Macro Tests",
-            dependencies: [
-                .target(name: "Field Macro"),
-                .target(name: "Field Macro Plugin"),
-                .target(name: "Optic"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
-            ]
-        ),
-        .target(
-            name: "Fold Macro Core",
-            dependencies: [
-                .product(name: "Coproduct Syntax", package: "coproduct"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-            ]
-        ),
-        .macro(
-            name: "Fold Macro Plugin",
-            dependencies: [
-                .target(name: "Fold Macro Core"),
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
-            ]
-        ),
-        .target(
-            name: "Fold Macro",
-            dependencies: [
-                .target(name: "Fold Macro Plugin"),
-                .target(name: "Optic"),
-            ]
-        ),
-        .testTarget(
-            name: "Fold Macro Tests",
-            dependencies: [
-                .target(name: "Fold Macro"),
-                .target(name: "Fold Macro Plugin"),
-                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
-            ]
-        ),
-        .target(
-            name: "Isomorphism Macro Core",
-            dependencies: [
-                .product(name: "Type Algebra Syntax", package: "algebra"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-            ]
-        ),
-        .macro(
-            name: "Isomorphism Macro Plugin",
-            dependencies: [
-                .target(name: "Isomorphism Macro Core"),
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftDiagnostics", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
-            ]
-        ),
-        .target(
-            name: "Isomorphism Macro",
-            dependencies: [
-                .target(name: "Isomorphism Macro Plugin"),
-                .target(name: "Optic"),
-            ]
-        ),
-        .testTarget(
-            name: "Isomorphism Macro Tests",
-            dependencies: [
-                .target(name: "Isomorphism Macro"),
-                .target(name: "Isomorphism Macro Plugin"),
-                .target(name: "Optic"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
-            ]
-        ),
-        .target(
-            name: "Lens Macro Core",
-            dependencies: [
-                .product(name: "Type Algebra Syntax", package: "algebra"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-            ]
-        ),
-        .macro(
-            name: "Lens Macro Plugin",
-            dependencies: [
-                .target(name: "Lens Macro Core"),
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftDiagnostics", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
-            ]
-        ),
-        .target(
-            name: "Lens Macro",
-            dependencies: [
-                .target(name: "Lens Macro Plugin"),
-                .target(name: "Optic"),
-            ]
-        ),
-        .testTarget(
-            name: "Lens Macro Tests",
-            dependencies: [
-                .target(name: "Lens Macro"),
-                .target(name: "Lens Macro Plugin"),
-                .target(name: "Optic"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
-            ]
-        ),
-        .target(
-            name: "Prism Macro Core",
-            dependencies: [
-                .product(name: "Coproduct Syntax", package: "coproduct"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-            ]
-        ),
-        .macro(
-            name: "Prism Macro Plugin",
-            dependencies: [
-                .target(name: "Prism Macro Core"),
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
-            ]
-        ),
-        .target(
-            name: "Prism Macro",
-            dependencies: [
-                .target(name: "Prism Macro Plugin"),
-                .product(name: "Either", package: "either"),
-                .target(name: "Optic"),
-            ]
-        ),
-        .testTarget(
-            name: "Prism Macro Tests",
-            dependencies: [
-                .target(name: "Prism Macro"),
-                .target(name: "Prism Macro Plugin"),
+                .target(name: "Optic Prism Macro"),
+                .target(name: "Optic Macro Plugin"),
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
@@ -306,35 +193,17 @@ let package = Package(
             swiftSettings: [.enableExperimentalFeature("MoveOnlyTuples")]
         ),
         .target(
-            name: "Traversal Macro Core",
+            name: "Optic Traversal Macro",
             dependencies: [
-                .product(name: "Type Algebra Syntax", package: "algebra"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-            ]
-        ),
-        .macro(
-            name: "Traversal Macro Plugin",
-            dependencies: [
-                .target(name: "Traversal Macro Core"),
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftDiagnostics", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
-            ]
-        ),
-        .target(
-            name: "Traversal Macro",
-            dependencies: [
-                .target(name: "Lens Macro"),
-                .target(name: "Traversal Macro Plugin"),
+                .target(name: "Optic Macro Plugin"),
                 .target(name: "Optic"),
+                .target(name: "Optic Lens Macro"),
             ]
         ),
         .testTarget(
-            name: "Traversal Macro Tests",
+            name: "Optic Traversal Macro Tests",
             dependencies: [
-                .target(name: "Traversal Macro"),
+                .target(name: "Optic Traversal Macro"),
                 .target(name: "Optic"),
             ]
         ),

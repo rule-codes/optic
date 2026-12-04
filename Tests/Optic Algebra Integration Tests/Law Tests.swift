@@ -1,40 +1,41 @@
 #if Bifunctor
     import Algebra_Test_Support
-    import Isomorphism_Macro
-    import Lens_Macro
+    import Optic_Isomorphism_Macro
+    import Optic_Lens_Macro
     import Optic_Algebra_Integration
     import Pair
-    import Prism_Macro
+    import Optic_Prism_Macro
     import Testing
 
-    @Lenses @Isomorphism private struct Count: Equatable { let value: Int }
-    #if Coproduct
+    #if Macro
+        @Lenses @Isomorphism private struct Count: Equatable { let value: Int }
         @Prisms private enum Choice: Equatable {
             case none
             case value(Int)
         }
-    #endif
-    @Test func lensAndIsomorphismLawsTransportTheChosenAlgebra() {
-        let values = [-2, 0, 3].map { Count(value: $0) }
-        let lens = Count.lenses.value
-        for value in values {
-            #expect(lens.set(value, lens.get(value)) == value)
-            for replacement in [-1, 2] {
-                #expect(lens.get(lens.set(value, replacement)) == replacement)
-                #expect(lens.set(lens.set(value, replacement), 7) == lens.set(value, 7))
+
+        @Test func lensAndIsomorphismLawsTransportTheChosenAlgebra() {
+            let values = [-2, 0, 3].map { Count(value: $0) }
+            let lens = Count.lenses.value
+            for value in values {
+                #expect(lens.set(value, lens.get(value)) == value)
+                for replacement in [-1, 2] {
+                    #expect(lens.get(lens.set(value, replacement)) == replacement)
+                    #expect(lens.set(lens.set(value, replacement), 7) == lens.set(value, 7))
+                }
             }
+            let iso = Count.isomorphisms.memberwise
+            #expect(Algebra.Law.Equation.check("record round trip", over: values, lhs: { iso.backward(iso.forward($0)) }, rhs: { $0 }) == nil)
+            #expect(Algebra.Law.Equation.check("product round trip", over: [-2, 0, 3], lhs: { iso.forward(iso.backward($0)) }, rhs: { $0 }) == nil)
+            let monoid = iso.transporting(Algebra.Monoid<Int>(identity: 0, combining: +))
+            #expect(monoid.combining(Count(value: 2), Count(value: 3)).value == 5)
         }
-        let iso = Count.isomorphisms.memberwise
-        #expect(Algebra.Law.Equation.check("record round trip", over: values, lhs: { iso.backward(iso.forward($0)) }, rhs: { $0 }) == nil)
-        #expect(Algebra.Law.Equation.check("product round trip", over: [-2, 0, 3], lhs: { iso.forward(iso.backward($0)) }, rhs: { $0 }) == nil)
-        let monoid = iso.transporting(Algebra.Monoid<Int>(identity: 0, combining: +))
-        #expect(monoid.combining(Count(value: 2), Count(value: 3)).value == 5)
-    }
+    #endif
     @Test func namedIsomorphismsReuseExistingProductsAndSums() {
         #if Bifunctor
             let distribute:
                 Optic<Pair<Int, Either<String, Bool>>, Pair<Int, Either<String, Bool>>, Either<Pair<Int, String>, Pair<Int, Bool>>, Either<Pair<Int, String>, Pair<Int, Bool>>>.Isomorphism =
-                    AlgebraicIsomorphisms.distributivity()
+                    .distributivity()
             for source in [Pair(2, Either<String, Bool>.left("x")), Pair(3, .right(true))] {
                 let rebuilt = distribute.backward(distribute.forward(source))
                 #expect(rebuilt.first == source.first)
@@ -42,14 +43,14 @@
             }
         #endif
         let associating: Optic<Pair<Pair<Int, String>, Bool>, Pair<Pair<Int, String>, Bool>, Pair<Int, Pair<String, Bool>>, Pair<Int, Pair<String, Bool>>>.Isomorphism =
-            AlgebraicIsomorphisms.productAssociativity()
+            .associativity()
         let source = Pair(Pair(1, "x"), true)
         let rebuilt = associating.backward(associating.forward(source))
         #expect(rebuilt.first.first == 1 && rebuilt.first.second == "x" && rebuilt.second)
-        let unit: Optic<Pair<Void, Int>, Pair<Void, Int>, Int, Int>.Isomorphism = AlgebraicIsomorphisms.leftUnit()
+        let unit: Optic<Pair<Void, Int>, Pair<Void, Int>, Int, Int>.Isomorphism = .unit()
         #expect(unit.forward(unit.backward(42)) == 42)
     }
-    #if Coproduct
+    #if Macro
         @Test func prismAndAffineRebuildPreserveCases() {
             let prism = Choice.prisms.value
             for value in [Choice.none, .value(1), .value(2)] {
@@ -68,10 +69,10 @@
     #endif
 
     @Test func sumUnitsAndAssociativityRoundTripBothDirections() {
-        let zero: Optic<Either<Never, Int>, Either<Never, Int>, Int, Int>.Isomorphism = AlgebraicIsomorphisms.leftZero()
+        let zero: Optic<Either<Never, Int>, Either<Never, Int>, Int, Int>.Isomorphism = .zero()
         #expect(zero.forward(zero.backward(42)) == 42)
         let iso: Optic<Either<Either<Int, String>, Bool>, Either<Either<Int, String>, Bool>, Either<Int, Either<String, Bool>>, Either<Int, Either<String, Bool>>>.Isomorphism =
-            AlgebraicIsomorphisms.sumAssociativity()
+            .associativity()
         let sources: [Either<Either<Int, String>, Bool>] = [.left(.left(1)), .left(.right("x")), .right(true)]
         for value in sources { #expect(iso.backward(iso.forward(value)) == value) }
         let targets: [Either<Int, Either<String, Bool>>] = [.left(1), .right(.left("x")), .right(.right(true))]
