@@ -44,6 +44,11 @@ extension Optic.Traversal {
         decompose(source).focuses
     }
 
+    @available(*, deprecated, message: "rewrite: get($0).count")
+    public func count(_ source: consuming Source) -> Int {
+        get(source).count
+    }
+
     public func isEmpty(_ source: consuming Source) -> Bool {
         get(source).isEmpty
     }

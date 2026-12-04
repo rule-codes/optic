@@ -38,3 +38,6 @@ where
         )
     }
 }
+
+@available(*, deprecated, renamed: "__OpticRawValuePrisms")
+public typealias Prisms<Represented: Swift::RawRepresentable> = __OpticRawValuePrisms<Represented>

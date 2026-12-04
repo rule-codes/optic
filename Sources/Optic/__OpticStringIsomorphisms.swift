@@ -18,3 +18,8 @@ extension __OpticStringIsomorphisms {
         )
     }
 }
+
+extension Swift::String {
+    @available(*, deprecated, renamed: "__OpticStringIsomorphisms")
+    public typealias Isomorphisms = __OpticStringIsomorphisms
+}

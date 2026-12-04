@@ -19,3 +19,14 @@ where
         }
     }
 }
+
+extension Optic
+where
+    Source: Copyable & Escapable,
+    Target: Copyable & Escapable,
+    Focus: Copyable & Escapable,
+    Replacement: Copyable & Escapable
+{
+    @available(*, deprecated, message: "rewrite: Lens.Sendable")
+    public typealias SendableLens = Lens.Sendable
+}
