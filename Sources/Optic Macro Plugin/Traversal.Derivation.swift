@@ -1,7 +1,7 @@
 #if Macro
     import SwiftSyntax
     import SwiftSyntaxBuilder
-    import Type_Algebra_Syntax
+    import Algebra_Shape_Macro_Support
 
     extension Traversal {
         enum Derivation {}
@@ -9,7 +9,7 @@
 
     extension Traversal.Derivation {
         static func expansion(of structure: StructDeclSyntax) -> [DeclSyntax] {
-            let analysis = Type.Syntax.Properties(structure, requiresMemberwise: true)
+            let analysis = Algebra.Shape.Syntax.Properties.init(structure, memberwise: .required)
             guard analysis.diagnostics.isEmpty else {
                 return [DeclSyntax(stringLiteral: "#error(\"@Traversals " + analysis.diagnostics.joined(separator: "; ") + "\")")]
             }

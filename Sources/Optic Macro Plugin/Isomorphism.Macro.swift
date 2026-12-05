@@ -1,7 +1,7 @@
 #if Macro
     import SwiftSyntax
     import SwiftSyntaxMacros
-    import Type_Algebra_Syntax
+    import Algebra_Shape_Macro_Support
 
     extension Isomorphism {
         struct Macro: MemberMacro {}
@@ -17,7 +17,7 @@
             guard let declaration = declaration.as(StructDeclSyntax.self) else {
                 throw MacroExpansionErrorMessage("@Isomorphism applies to a struct declaration only.")
             }
-            let analysis = Type.Syntax.Properties(declaration, requiresMemberwise: true)
+            let analysis = Algebra.Shape.Syntax.Properties.init(declaration, memberwise: .required)
             if let diagnostic = analysis.diagnostics.first {
                 throw MacroExpansionErrorMessage("@Isomorphism " + diagnostic + ".")
             }

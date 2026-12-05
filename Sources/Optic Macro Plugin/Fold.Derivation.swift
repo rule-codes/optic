@@ -64,7 +64,7 @@
 
         private static func visitingBranch(_ coproductCase: Coproduct.Analysis.Case) -> String {
             let values = coproductCase.bindings()
-            return "case \(coproductCase.pattern()): visit(\(coproductCase.payloadExpression(values))); return true"
+            return "case \(coproductCase.pattern()): visit(\(coproductCase.expression(values))); return true"
         }
     }
 #endif

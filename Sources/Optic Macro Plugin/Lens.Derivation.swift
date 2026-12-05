@@ -1,7 +1,7 @@
 #if Macro
     import SwiftSyntax
     import SwiftSyntaxBuilder
-    import Type_Algebra_Syntax
+    import Algebra_Shape_Macro_Support
 
     extension Lens {
         enum Derivation {}
@@ -9,10 +9,10 @@
 
     extension Lens.Derivation {
         static func expansion(of structure: StructDeclSyntax) -> [DeclSyntax] {
-            expansion(Type.Syntax.Properties(structure, requiresMemberwise: true))
+            expansion(Algebra.Shape.Syntax.Properties.init(structure, memberwise: .required))
         }
 
-        static func expansion(_ analysis: Type.Syntax.Properties) -> [DeclSyntax] {
+        static func expansion(_ analysis: Algebra.Shape.Syntax.Properties) -> [DeclSyntax] {
             do {
                 let structure = analysis.declaration
                 let whole = structure.name.text
@@ -29,11 +29,11 @@
                 let replacementConstraint = constraint == "Sendable" ? ": Sendable" : ""
                 let fields = analysis.fields.map { (name: $0.name, type: $0.type.trimmedDescription) }
 
-                let record = try Type.Syntax.Record(fields.map { .init($0.name, type: $0.type) })
+                let record = try Algebra.Shape.Syntax.Record(fields.map { .init($0.name, type: $0.type) })
                 let wholeValue = record.projecting("whole")
-                let input = Type.Syntax.Interpretation.Product.product([wholeValue, .value("part")])
+                let input = Algebra.Shape.Syntax.Interpretation.Product.product([wholeValue, .value("part")])
                 let properties = try fields.map { selected in
-                    let lens = try Type.Lens.coordinate(selected.name, in: record.algebra)
+                    let lens = try Algebra.Shape.Lens.coordinate(selected.name, in: record.algebra)
                     let focus = try wholeValue.applying(lens.get).expression
                     let reconstruction = try record.constructing(whole, from: input.applying(lens.put))
                     var declarations = """
@@ -53,7 +53,7 @@
                     {
                         let target = "\(whole)<Replacement>"
                         let replacement = selected.type == parameter ? "Replacement" : "[Replacement]"
-                        let changed = try Type.Lens.coordinate(
+                        let changed = try Algebra.Shape.Lens.coordinate(
                             selected.name,
                             in: record.algebra,
                             replacingWith: .atom(.init(replacement, scope: ["Swift"]))
@@ -98,7 +98,7 @@
         }
 
         private static func references(_ name: String, in type: String) -> Bool {
-            !Type.Syntax.Expression.references(in: TypeSyntax(stringLiteral: type), parameters: [name]).isEmpty
+            !Algebra.Shape.Syntax.Expression.references(in: TypeSyntax(stringLiteral: type), parameters: [name]).isEmpty
         }
     }
 #endif

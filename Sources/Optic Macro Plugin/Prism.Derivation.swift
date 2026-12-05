@@ -60,12 +60,12 @@
             case 1 where analysis.isSingleCase && !analysis.isCopyableSuppressed:
                 embed = "\(whole).\(name)"
 
-            case 1: embed = "{ .\(name)(\(coproductCase.constructorArguments(["$0"]))) }"
+            case 1: embed = "{ .\(name)(\(coproductCase.arguments(["$0"]))) }"
 
             default:
                 let binding = analysis.isCopyableSuppressed ? "payload" : "$0"
                 let projected = coproductCase.parameters.indices.map { "\(binding).\($0)" }
-                let constructor = ".\(name)(\(coproductCase.constructorArguments(projected)))"
+                let constructor = ".\(name)(\(coproductCase.arguments(projected)))"
                 embed =
                     analysis.isCopyableSuppressed
                     ? "{ (payload: consuming \(payload)) in \(constructor) }"
@@ -81,7 +81,7 @@
                     )
                 }
                 """
-            if let parameter = analysis.genericParameter,
+            if let parameter = analysis.generic,
                 coproductCase.isDirectReference(to: parameter),
                 analysis.cases
                     .filter({ $0.name.text != name })
@@ -101,7 +101,7 @@
                             match: { whole in
                                 \(matchBody(for: coproductCase, in: analysis, consuming: "whole", rebuildsWhole: false))
                             },
-                            embed: { .\(name)(\(coproductCase.constructorArguments(["$0"]))) }
+                            embed: { .\(name)(\(coproductCase.arguments(["$0"]))) }
                         )
                     }
                     """
@@ -118,7 +118,7 @@
             if rebuildsWhole, !analysis.isCopyableSuppressed {
                 let values = selected.bindings()
                 return """
-                    if case \(selected.pattern()) = \(value) { return .right(\(selected.payloadExpression(values))) }
+                    if case \(selected.pattern()) = \(value) { return .right(\(selected.expression(values))) }
                     return .left(\(value))
                     """
             }
@@ -144,7 +144,7 @@
             _ coproductCase: Coproduct.Analysis.Case
         ) -> String {
             let values = coproductCase.bindings()
-            return "case \(coproductCase.pattern()): return .right(\(coproductCase.payloadExpression(values)))"
+            return "case \(coproductCase.pattern()): return .right(\(coproductCase.expression(values)))"
         }
 
         private static func unmatchedBranch(
@@ -155,7 +155,7 @@
                 return "case .\(name): return .left(.\(name))"
             }
             let values = coproductCase.bindings()
-            return "case \(coproductCase.pattern()): return .left(.\(name)(\(coproductCase.constructorArguments(values))))"
+            return "case \(coproductCase.pattern()): return .left(.\(name)(\(coproductCase.arguments(values))))"
         }
     }
 #endif

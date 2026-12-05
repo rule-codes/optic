@@ -1,7 +1,7 @@
 #if Macro
     import SwiftSyntax
     import SwiftSyntaxBuilder
-    import Type_Algebra_Syntax
+    import Algebra_Shape_Macro_Support
 
     extension Isomorphism {
         enum Derivation {}
@@ -9,17 +9,17 @@
 
     extension Isomorphism.Derivation {
         static func expansion(of structure: StructDeclSyntax) -> [DeclSyntax] {
-            expansion(Type.Syntax.Properties(structure, requiresMemberwise: true))
+            expansion(Algebra.Shape.Syntax.Properties.init(structure, memberwise: .required))
         }
 
-        static func expansion(_ analysis: Type.Syntax.Properties) -> [DeclSyntax] {
+        static func expansion(_ analysis: Algebra.Shape.Syntax.Properties) -> [DeclSyntax] {
             do {
                 let structure = analysis.declaration
                 let whole = structure.name.text
                 let fields = analysis.fields.map { (name: $0.name, type: $0.type.trimmedDescription) }
 
-                let record = try Type.Syntax.Record(fields.map { .init($0.name, type: $0.type) })
-                let part = record.tupleType
+                let record = try Algebra.Shape.Syntax.Record(fields.map { .init($0.name, type: $0.type) })
+                let part = record.spelling
                 let forward = record.projecting("$0").expression
                 let backward = try record.constructing(whole, from: record.unpacking("$0"))
 
@@ -55,12 +55,12 @@
                     let replacement = "Replacement"
                     let target = "\(whole)<\(replacement)>"
                     let source = "\(whole)<\(parameter)>"
-                    let replacementRecord = try Type.Syntax.Record(
+                    let replacementRecord = try Algebra.Shape.Syntax.Record(
                         fields.map {
                             .init($0.name, type: $0.type == parameter ? replacement : $0.type)
                         }
                     )
-                    let replacementPart = replacementRecord.tupleType
+                    let replacementPart = replacementRecord.spelling
                     let reconstruction = try replacementRecord.constructing(target, from: replacementRecord.unpacking("$0"))
 
                     members.append(
@@ -104,7 +104,7 @@
         }
 
         private static func references(_ name: String, in type: String) -> Bool {
-            !Type.Syntax.Expression.references(in: TypeSyntax(stringLiteral: type), parameters: [name]).isEmpty
+            !Algebra.Shape.Syntax.Expression.references(in: TypeSyntax(stringLiteral: type), parameters: [name]).isEmpty
         }
     }
 #endif
