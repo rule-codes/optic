@@ -28,7 +28,7 @@ let package = Package(
         .trait(name: "Macro", description: "The macros of the Optic <Kind> Macro products and their implementation"),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/diagnostic", branch: "main"),
+        .package(url: "https://github.com/rule-codes/compiler", branch: "main"),
         .package(url: "https://github.com/rule-codes/bifunctor", branch: "main"),
         .package(url: "https://github.com/rule-codes/algebra", branch: "main", traits: [.defaults, "Syntax"]),
         .package(
@@ -52,7 +52,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Optic"),
                 .product(name: "Either", package: "either"),
-                .product(name: "Diagnostic Test Support", package: "diagnostic"),
+                .product(name: "Compiler Test Support", package: "compiler"),
             ],
             path: "Tests/Optic Tests",
             resources: [.copy("Fixtures")],
@@ -190,7 +190,7 @@ let package = Package(
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
-                .product(name: "Diagnostic Test Support", package: "diagnostic"),
+                .product(name: "Compiler Test Support", package: "compiler"),
             ],
             resources: [.copy("Fixtures")],
             swiftSettings: [.enableExperimentalFeature("MoveOnlyTuples")]
