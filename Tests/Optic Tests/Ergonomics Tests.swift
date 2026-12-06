@@ -47,32 +47,35 @@ extension Route: Optic<Route, Route, Route, Route>.Prism.Accessible {
     static var prisms: Prisms { .init() }
 }
 
-@Suite
-private struct `Optic convenience operations preserve composition and focus behavior` {
-    let name = Optic<Person, Person, String, String>.Lens { person in
-        (
-            focus: person.name,
-            reconstruct: { replacement in
-                var person = person
-                person.name = replacement
-                return person
-            }
-        )
+extension `Optic Tests`.Unit {
+    fileprivate var name: Optic<Person, Person, String, String>.Lens {
+        .init { person in
+            (
+                focus: person.name,
+                reconstruct: { replacement in
+                    var person = person
+                    person.name = replacement
+                    return person
+                }
+            )
+        }
     }
 
-    let route = Optic<Person, Person, Route, Route>.Lens { person in
-        (
-            focus: person.route,
-            reconstruct: { replacement in
-                var person = person
-                person.route = replacement
-                return person
-            }
-        )
+    fileprivate var route: Optic<Person, Person, Route, Route>.Lens {
+        .init { person in
+            (
+                focus: person.route,
+                reconstruct: { replacement in
+                    var person = person
+                    person.route = replacement
+                    return person
+                }
+            )
+        }
     }
 
     @Test
-    func `isomorphisms reverse and compose with the operator`() {
+    fileprivate func `isomorphisms reverse and compose with the operator`() {
         let text = Optic<Int, Int, String, String>.Isomorphism(
             forward: String.init,
             backward: { Int($0)! }
@@ -88,7 +91,7 @@ private struct `Optic convenience operations preserve composition and focus beha
     }
 
     @Test
-    func `String owns its Substring isomorphism`() {
+    fileprivate func `String owns its Substring isomorphism`() {
         let isomorphism = String.isomorphisms.substring
         let source = "swift"[...]
 
@@ -100,7 +103,7 @@ private struct `Optic convenience operations preserve composition and focus beha
     }
 
     @Test
-    func `RawRepresentable owns a value-preserving raw prism`() {
+    fileprivate func `RawRepresentable owns a value-preserving raw prism`() {
         let prism = Status.prisms.rawValue
 
         guard case .right(.accepted) = prism.match(202) else {
@@ -115,7 +118,7 @@ private struct `Optic convenience operations preserve composition and focus beha
     }
 
     @Test
-    func `fixed Prism preserves mismatches`() {
+    fileprivate func `fixed Prism preserves mismatches`() {
         let prism = Optic<Int, Int, Void, Void>.Prism.fixed(42)
 
         guard case .right = prism.match(42) else {
@@ -130,7 +133,7 @@ private struct `Optic convenience operations preserve composition and focus beha
     }
 
     @Test
-    func `lens convenience modifies without weakening its representation`() {
+    fileprivate func `lens convenience modifies without weakening its representation`() {
         var person = Person(name: "Blob", route: .home)
 
         name.modify(&person) { $0 + " Jr." }
@@ -140,7 +143,7 @@ private struct `Optic convenience operations preserve composition and focus beha
     }
 
     @Test
-    func `dynamic prism access retains pattern and extraction syntax`() {
+    fileprivate func `dynamic prism access retains pattern and extraction syntax`() {
         let root = Optic<Route, Route, Route, Route>.Prism.identity
         let user = root.user
 
@@ -151,7 +154,7 @@ private struct `Optic convenience operations preserve composition and focus beha
     }
 
     @Test
-    func `instance dynamic members use the existing prism extraction`() {
+    fileprivate func `instance dynamic members use the existing prism extraction`() {
         let source = Route.user(42)
         let value: Int? = source.user
         #expect(value == 42)
@@ -167,8 +170,8 @@ private struct `Optic convenience operations preserve composition and focus beha
     }
 
     @Test
-    func `optional and result prisms preserve unmatched sources`() {
-        let some = Optional<Int>.prisms.some
+    fileprivate func `optional and result prisms preserve unmatched sources`() {
+        let some = Int?.prisms.some
         let success = Swift::Result<Int, TestFailure>.prisms.success
 
         #expect(some.extract(.some(42)) == 42)
@@ -184,7 +187,7 @@ private struct `Optic convenience operations preserve composition and focus beha
     }
 
     @Test
-    func `lens and prism compose to an affine optic`() {
+    fileprivate func `lens and prism compose to an affine optic`() {
         let user = route >>> Route.prisms.user
         let person = Person(name: "Blob", route: .user(1))
 
@@ -193,14 +196,14 @@ private struct `Optic convenience operations preserve composition and focus beha
     }
 
     @Test
-    func `polymorphic each traversal changes array element type`() {
+    fileprivate func `polymorphic each traversal changes array element type`() {
         let each = Optic<[Int], [String], Int, String>.Traversal.each
 
         #expect(each.map([1, 2, 3], String.init) == ["1", "2", "3"])
     }
 
     @Test
-    func `traversal composition reconstructs nested cardinalities`() {
+    fileprivate func `traversal composition reconstructs nested cardinalities`() {
         let outer = Optic<[[Int]], [[String]], [Int], [String]>.Traversal.each
         let inner = Optic<[Int], [String], Int, String>.Traversal.each
         let each = outer >>> inner
@@ -209,7 +212,7 @@ private struct `Optic convenience operations preserve composition and focus beha
     }
 
     @Test
-    func `setter conversion keeps concise update syntax`() {
+    fileprivate func `setter conversion keeps concise update syntax`() {
         let setter = Optic<Person, Person, String, String>.Setter(name)
         let person = Person(name: "Blob", route: .home)
 

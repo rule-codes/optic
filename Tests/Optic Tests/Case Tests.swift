@@ -16,32 +16,33 @@ private enum Choice<Value>: Equatable where Value: Equatable {
     case empty
 }
 
-@Suite
-private struct `Case optics support borrowed folding and consuming matching` {
-    let linear = Optic<LinearChoice, LinearChoice, Token, Token>.Case(
-        prism: .init(
-            match: { source in
-                switch consume source {
-                case .value(let token): .right(token)
-                case .other(let token): .left(.other(token))
-                }
-            },
-            embed: { token in .value(token) }
-        ),
-        fold: .init { source, visit in
-            switch source {
-            case .value(let token):
-                visit(token)
-                return true
+extension `Case Tests`.Unit {
+    fileprivate var linear: Optic<LinearChoice, LinearChoice, Token, Token>.Case {
+        .init(
+            prism: .init(
+                match: { source in
+                    switch consume source {
+                    case .value(let token): .right(token)
+                    case .other(let token): .left(.other(token))
+                    }
+                },
+                embed: { token in .value(token) }
+            ),
+            fold: .init { source, visit in
+                switch source {
+                case .value(let token):
+                    visit(token)
+                    return true
 
-            case .other:
-                return false
+                case .other:
+                    return false
+                }
             }
-        }
-    )
+        )
+    }
 
     @Test
-    func `a case borrows through its fold and consumes through its prism`() {
+    fileprivate func `a case borrows through its fold and consumes through its prism`() {
         let source = LinearChoice.value(Token(value: 4))
         var seen = 0
         let visited = linear.visit(source) { seen = $0.value }
@@ -58,7 +59,7 @@ private struct `Case optics support borrowed folding and consuming matching` {
     }
 
     @Test
-    func `a copyable case derives its fold from its prism`() {
+    fileprivate func `a copyable case derives its fold from its prism`() {
         let value = Optic<Choice<Int>, Choice<Int>, Int, Int>.Case(
             .init(
                 match: {
@@ -75,4 +76,9 @@ private struct `Case optics support borrowed folding and consuming matching` {
         #expect(value.fold.extract(.empty) == nil)
         #expect(value.embed(7) == .value(7))
     }
+}
+
+@Suite
+struct `Case Tests` {
+    @Suite struct Unit {}
 }

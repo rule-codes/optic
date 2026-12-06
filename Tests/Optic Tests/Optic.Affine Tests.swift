@@ -2,11 +2,10 @@ import Testing
 
 @testable import Optic
 
-@Suite
 @MainActor
-struct `Affine traversals update present focuses and preserve nonmatching values` {
+extension `Affine Tests`.Unit {
 
-    static let firstElement = TestAffine<[Int], Int>(
+    static let firstElement = Optic<[Int], [Int], Int, Int>.Affine(
         extract: { $0.first },
         set: { array, value in
             guard !array.isEmpty else { return array }
@@ -16,7 +15,7 @@ struct `Affine traversals update present focuses and preserve nonmatching values
         }
     )
 
-    static let atIndex2 = TestAffine<[Int], Int>(
+    static let atIndex2 = Optic<[Int], [Int], Int, Int>.Affine(
         extract: { $0.count > 2 ? $0[2] : nil },
         set: { array, value in
             guard array.count > 2 else { return array }
@@ -62,7 +61,7 @@ struct `Affine traversals update present focuses and preserve nonmatching values
 
     @Test
     func `composing chains two affines`() {
-        let outerAffine = TestAffine<[[Int]], [Int]>(
+        let outerAffine = Optic<[[Int]], [[Int]], [Int], [Int]>.Affine(
             extract: { $0.first },
             set: { outer, inner in
                 guard !outer.isEmpty else { return outer }
@@ -72,7 +71,7 @@ struct `Affine traversals update present focuses and preserve nonmatching values
             }
         )
 
-        let composed = TestAffine.composing(outerAffine, Self.firstElement)
+        let composed = Optic.Affine.composing(outerAffine, Self.firstElement)
 
         let nested = [[1, 2], [3, 4]]
         #expect(composed.extract(nested) == 1)
@@ -83,7 +82,7 @@ struct `Affine traversals update present focuses and preserve nonmatching values
 
     @Test
     func `appending chains affines`() {
-        let outerAffine = TestAffine<[[Int]], [Int]>(
+        let outerAffine = Optic<[[Int]], [[Int]], [Int], [Int]>.Affine(
             extract: { $0.first },
             set: { outer, inner in
                 guard !outer.isEmpty else { return outer }
@@ -104,7 +103,7 @@ struct `Affine traversals update present focuses and preserve nonmatching values
 
     @Test
     func `identity focuses on the whole value`() {
-        let id: TestAffine<Int, Int> = .identity
+        let id: Optic<Int, Int, Int, Int>.Affine = .identity
 
         #expect(id.extract(42) == 42)
         #expect(id.set(42, 100) == 100)
@@ -137,24 +136,24 @@ struct `Affine traversals update present focuses and preserve nonmatching values
 
     @Test
     func `Affine construction preserves the source lens focus behavior`() {
-        let lens = TestLens<[Int], Int>(
+        let lens = Optic<[Int], [Int], Int, Int>.Lens(
             get: { $0.count },
             set: { _, _ in [] }
         )
 
-        let affine = TestAffine(lens)
+        let affine = Optic.Affine(lens)
 
         #expect(affine.extract([1, 2, 3]) == 3)
     }
 
     @Test
     func `Affine construction preserves the source prism focus behavior`() {
-        let prism = TestPrism<Int?, Int>(
+        let prism = Optic<Int?, Int?, Int, Int>.Prism(
             embed: { $0 },
             extract: { $0 }
         )
 
-        let affine = TestAffine(prism)
+        let affine = Optic.Affine(prism)
 
         #expect(affine.extract(42) == 42)
         #expect(affine.extract(nil) == nil)
@@ -163,12 +162,12 @@ struct `Affine traversals update present focuses and preserve nonmatching values
 
     @Test
     func `Affine construction preserves the source isomorphism focus behavior`() {
-        let iso = TestIsomorphism<Int, String>(
+        let iso = Optic<Int, Int, String, String>.Isomorphism(
             forward: { String($0) },
             backward: { Int($0)! }
         )
 
-        let affine = TestAffine(iso)
+        let affine = Optic.Affine(iso)
 
         #expect(affine.extract(42) == "42")
         #expect(affine.set(42, "100") == 100)
@@ -180,12 +179,12 @@ struct `Affine traversals update present focuses and preserve nonmatching values
             var value: Int?
         }
 
-        let valueLens = TestLens<Container, Int?>(
+        let valueLens = Optic<Container, Container, Int?, Int?>.Lens(
             get: { $0.value },
             set: { Container(value: $1) }
         )
 
-        let somePrism = TestPrism<Int?, Int>(
+        let somePrism = Optic<Int?, Int?, Int, Int>.Prism(
             embed: { $0 },
             extract: { $0 }
         )
@@ -209,7 +208,7 @@ struct `Affine traversals update present focuses and preserve nonmatching values
             case empty
         }
 
-        let valuePrism = TestPrism<Wrapper, [Int]>(
+        let valuePrism = Optic<Wrapper, Wrapper, [Int], [Int]>.Prism(
             embed: { .value($0) },
             extract: {
                 guard case .value(let arr) = $0 else { return nil }
@@ -217,7 +216,7 @@ struct `Affine traversals update present focuses and preserve nonmatching values
             }
         )
 
-        let countLens = TestLens<[Int], Int>(
+        let countLens = Optic<[Int], [Int], Int, Int>.Lens(
             get: { $0.count },
             set: { _, count in Array(repeating: 0, count: count) }
         )
@@ -230,4 +229,9 @@ struct `Affine traversals update present focuses and preserve nonmatching values
         let empty: Wrapper = .empty
         #expect(composed.extract(empty) == nil)
     }
+}
+
+@Suite
+struct `Affine Tests` {
+    @Suite struct Unit {}
 }

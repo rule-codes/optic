@@ -12,6 +12,11 @@ where
     RawValue: Copyable & Escapable
 {
     public static var prisms: __OpticRawValuePrisms<Self> { .init() }
+
+    /// The raw value of `represented`: the embedding of the `rawValue` prism.
+    fileprivate static func raw(_ represented: Self) -> RawValue {
+        represented.rawValue
+    }
 }
 
 extension __OpticRawValuePrisms
@@ -34,10 +39,7 @@ where
                 }
                 return .right(represented)
             },
-            embed: { $0.rawValue }
+            embed: Represented.raw
         )
     }
 }
-
-@available(*, deprecated, renamed: "__OpticRawValuePrisms")
-public typealias Prisms<Represented: Swift::RawRepresentable> = __OpticRawValuePrisms<Represented>

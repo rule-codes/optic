@@ -2,9 +2,8 @@ import Testing
 
 @testable import Optic
 
-@Suite
 @MainActor
-struct `Lenses preserve focus laws through modification composition and conversion` {
+extension `Lens Tests`.Unit {
 
     struct User: Equatable, Sendable {
         var name: String
@@ -21,22 +20,22 @@ struct `Lenses preserve focus laws through modification composition and conversi
         var address: Address
     }
 
-    static let nameLens = TestLens<User, String>(
+    static let nameLens = Optic<User, User, String, String>.Lens(
         get: { $0.name },
         set: { User(name: $1, age: $0.age) }
     )
 
-    static let ageLens = TestLens<User, Int>(
+    static let ageLens = Optic<User, User, Int, Int>.Lens(
         get: { $0.age },
         set: { User(name: $0.name, age: $1) }
     )
 
-    static let userLens = TestLens<Person, User>(
+    static let userLens = Optic<Person, Person, User, User>.Lens(
         get: { $0.user },
         set: { Person(user: $1, address: $0.address) }
     )
 
-    static let cityLens = TestLens<Address, String>(
+    static let cityLens = Optic<Address, Address, String, String>.Lens(
         get: { $0.city },
         set: { Address(city: $1, zip: $0.zip) }
     )
@@ -86,12 +85,12 @@ struct `Lenses preserve focus laws through modification composition and conversi
 
     @Test
     func `composing chains two lenses`() {
-        let addressLens = TestLens<Person, Address>(
+        let addressLens = Optic<Person, Person, Address, Address>.Lens(
             get: { $0.address },
             set: { Person(user: $0.user, address: $1) }
         )
 
-        let composed = TestLens.composing(addressLens, Self.cityLens)
+        let composed = Optic.Lens.composing(addressLens, Self.cityLens)
 
         let person = Person(
             user: User(name: "Alice", age: 30),
@@ -123,7 +122,7 @@ struct `Lenses preserve focus laws through modification composition and conversi
 
     @Test
     func `identity passes values through unchanged`() {
-        let id: TestLens<Int, Int> = .identity
+        let id: Optic<Int, Int, Int, Int>.Lens = .identity
 
         #expect(id.get(42) == 42)
         #expect(id.set(42, 100) == 100)
@@ -149,12 +148,12 @@ struct `Lenses preserve focus laws through modification composition and conversi
 
     @Test
     func `Lens construction preserves the source isomorphism focus behavior`() {
-        let iso = TestIsomorphism<Int, String>(
+        let iso = Optic<Int, Int, String, String>.Isomorphism(
             forward: { String($0) },
             backward: { Int($0)! }
         )
 
-        let lens = TestLens(iso)
+        let lens = Optic.Lens(iso)
 
         #expect(lens.get(42) == "42")
         #expect(lens.set(42, "100") == 100)
@@ -178,15 +177,15 @@ struct Address: Equatable, Sendable {
 }
 
 extension Point {
-    static var xLens: TestLens<Point, Int> {
-        TestLens(
+    static var xLens: Optic<Point, Point, Int, Int>.Lens {
+        Optic.Lens(
             get: { $0.x },
             set: { point, x in Point(x: x, y: point.y) }
         )
     }
 
-    static var yLens: TestLens<Point, Int> {
-        TestLens(
+    static var yLens: Optic<Point, Point, Int, Int>.Lens {
+        Optic.Lens(
             get: { $0.y },
             set: { point, y in Point(x: point.x, y: y) }
         )
@@ -194,22 +193,22 @@ extension Point {
 }
 
 extension User {
-    static var nameLens: TestLens<User, String> {
-        TestLens(
+    static var nameLens: Optic<User, User, String, String>.Lens {
+        Optic.Lens(
             get: { $0.name },
             set: { user, name in User(name: name, age: user.age, address: user.address) }
         )
     }
 
-    static var ageLens: TestLens<User, Int> {
-        TestLens(
+    static var ageLens: Optic<User, User, Int, Int>.Lens {
+        Optic.Lens(
             get: { $0.age },
             set: { user, age in User(name: user.name, age: age, address: user.address) }
         )
     }
 
-    static var addressLens: TestLens<User, Address> {
-        TestLens(
+    static var addressLens: Optic<User, User, Address, Address>.Lens {
+        Optic.Lens(
             get: { $0.address },
             set: { user, address in User(name: user.name, age: user.age, address: address) }
         )
@@ -217,23 +216,22 @@ extension User {
 }
 
 extension Address {
-    static var streetLens: TestLens<Address, String> {
-        TestLens(
+    static var streetLens: Optic<Address, Address, String, String>.Lens {
+        Optic.Lens(
             get: { $0.street },
             set: { address, street in Address(street: street, city: address.city) }
         )
     }
 
-    static var cityLens: TestLens<Address, String> {
-        TestLens(
+    static var cityLens: Optic<Address, Address, String, String>.Lens {
+        Optic.Lens(
             get: { $0.city },
             set: { address, city in Address(street: address.street, city: city) }
         )
     }
 }
 
-@Suite
-struct `Lens extraction and replacement preserve the surrounding value` {
+extension `Lens Tests`.Unit {
     @Test
     func `get extracts value`() {
         let point = Point(x: 10, y: 20)
@@ -255,8 +253,7 @@ struct `Lens extraction and replacement preserve the surrounding value` {
     }
 }
 
-@Suite
-struct `Lens extraction and replacement obey get set laws` {
+extension `Lens Tests`.Unit {
     @Test
     func `GetSet law: get after set returns the set value`() {
         let point = Point(x: 10, y: 20)
@@ -283,8 +280,7 @@ struct `Lens extraction and replacement obey get set laws` {
     }
 }
 
-@Suite
-struct `Lens composition focuses through nested values` {
+extension `Lens Tests`.Integration {
     @Test
     func `composing two lenses get works correctly`() {
         let user = User(
@@ -293,7 +289,7 @@ struct `Lens composition focuses through nested values` {
             address: Address(street: "123 Main St", city: "Boston")
         )
 
-        let streetLens = TestLens.composing(User.addressLens, Address.streetLens)
+        let streetLens = Optic.Lens.composing(User.addressLens, Address.streetLens)
         #expect(streetLens.get(user) == "123 Main St")
     }
 
@@ -305,7 +301,7 @@ struct `Lens composition focuses through nested values` {
             address: Address(street: "123 Main St", city: "Boston")
         )
 
-        let streetLens = TestLens.composing(User.addressLens, Address.streetLens)
+        let streetLens = Optic.Lens.composing(User.addressLens, Address.streetLens)
         let result = streetLens.set(user, "456 Oak Ave")
 
         #expect(result.address.street == "456 Oak Ave")
@@ -321,7 +317,7 @@ struct `Lens composition focuses through nested values` {
             address: Address(street: "123 Main St", city: "Boston")
         )
 
-        let composed = TestLens.composing(User.addressLens, Address.streetLens)
+        let composed = Optic.Lens.composing(User.addressLens, Address.streetLens)
         let appended = User.addressLens.appending(Address.streetLens)
 
         #expect(composed.get(user) == appended.get(user))
@@ -329,23 +325,21 @@ struct `Lens composition focuses through nested values` {
     }
 }
 
-@Suite
-struct `Identity lenses extract and replace whole values` {
+extension `Lens Tests`.`Edge Case` {
     @Test
     func `identity get returns same value`() {
-        let lens = TestLens<Int, Int>.identity
+        let lens = Optic<Int, Int, Int, Int>.Lens.identity
         #expect(lens.get(42) == 42)
     }
 
     @Test
     func `identity set ignores whole and returns part`() {
-        let lens = TestLens<Int, Int>.identity
+        let lens = Optic<Int, Int, Int, Int>.Lens.identity
         #expect(lens.set(999, 42) == 42)
     }
 }
 
-@Suite
-struct `Lens modification transforms the focused value` {
+extension `Lens Tests`.Unit {
     @Test
     func `modify transforms focused value`() {
         let point = Point(x: 10, y: 20)
@@ -372,19 +366,25 @@ struct `Lens modification transforms the focused value` {
     }
 }
 
-@Suite
-struct `Lens construction preserves isomorphism transformations` {
+extension `Lens Tests`.Integration {
     @Test
     func `lens from iso satisfies GetSet law`() {
-        let iso = TestIsomorphism<Int, String>(
+        let iso = Optic<Int, Int, String, String>.Isomorphism(
             forward: { String($0) },
             backward: { Int($0)! }
         )
-        let lens = TestLens(iso)
+        let lens = Optic.Lens(iso)
 
         let whole = 42
         let part = "99"
         let result = lens.get(lens.set(whole, part))
         #expect(result == part)
     }
+}
+
+@Suite
+struct `Lens Tests` {
+    @Suite struct Unit {}
+    @Suite struct `Edge Case` {}
+    @Suite struct Integration {}
 }

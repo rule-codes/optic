@@ -26,25 +26,26 @@ private func fallibleBackward(_ value: Int) throws(SecondFailure) -> String {
     return String(value)
 }
 
-@Suite
-private struct `Adapters preserve directional behavior and composition failure origins` {
-    let adapter = Optic<AdapterBox<Int>, AdapterBox<String>, Int, String>.Adapter(
-        forward: { $0.value },
-        backward: { AdapterBox(value: $0) }
-    )
+extension `Adapter Tests`.Unit {
+    fileprivate var adapter: Optic<AdapterBox<Int>, AdapterBox<String>, Int, String>.Adapter<Never, Never> {
+        .init(
+            forward: { $0.value },
+            backward: { AdapterBox(value: $0) }
+        )
+    }
 
     @Test
-    func `forward reads the source focus`() {
+    fileprivate func `forward reads the source focus`() {
         #expect(adapter.forward(AdapterBox(value: 42)) == 42)
     }
 
     @Test
-    func `backward constructs the target from its replacement`() {
+    fileprivate func `backward constructs the target from its replacement`() {
         #expect(adapter.backward("forty-two") == AdapterBox(value: "forty-two"))
     }
 
     @Test
-    func `Never is inferred independently for total directions`() {
+    fileprivate func `Never is inferred independently for total directions`() {
         let total = Optic<Int, Int, String, String>.Adapter(
             forward: String.init,
             backward: { Int($0)! }
@@ -56,7 +57,7 @@ private struct `Adapters preserve directional behavior and composition failure o
     }
 
     @Test
-    func `one directional failure does not pollute the total direction`() throws {
+    fileprivate func `one directional failure does not pollute the total direction`() throws {
         let forwardOnly = Optic<Int, Int, String, String>.Adapter(
             forward: fallibleForward,
             backward: { Int($0)! }
@@ -77,7 +78,7 @@ private struct `Adapters preserve directional behavior and composition failure o
     }
 
     @Test
-    func `Adapter composition normalizes Never on both axes`() throws {
+    fileprivate func `Adapter composition normalizes Never on both axes`() throws {
         let first = Optic<Int, Int, String, String>.Adapter(
             forward: String.init,
             backward: { Int($0)! }
@@ -97,7 +98,7 @@ private struct `Adapters preserve directional behavior and composition failure o
     }
 
     @Test
-    func `Adapter composition tags failures by optic origin`() {
+    fileprivate func `Adapter composition tags failures by optic origin`() {
         let first = Optic<Int, Int, String, String>
             .Adapter<FirstFailure, FirstFailure>(
                 forward: { value throws(FirstFailure) in
@@ -126,7 +127,7 @@ private struct `Adapters preserve directional behavior and composition failure o
                 Either<FirstFailure, SecondFailure>
             > = first >>> second
 
-        do {
+        do throws(Either<FirstFailure, SecondFailure>) {
             _ = try composed.forward(-1)
             Issue.record("Expected the first forward arrow to fail")
         } catch {
@@ -135,12 +136,12 @@ private struct `Adapters preserve directional behavior and composition failure o
                 return
             }
         }
-        do {
+        do throws(Either<FirstFailure, SecondFailure>) {
             _ = try composed.forward(0)
         } catch {
             Issue.record("Expected a successful composed forward arrow: \(error)")
         }
-        do {
+        do throws(Either<FirstFailure, SecondFailure>) {
             _ = try composed.backward("second")
             Issue.record("Expected the second backward arrow to fail")
         } catch {
@@ -149,7 +150,7 @@ private struct `Adapters preserve directional behavior and composition failure o
                 return
             }
         }
-        do {
+        do throws(Either<FirstFailure, SecondFailure>) {
             _ = try composed.backward("first")
             Issue.record("Expected the first backward arrow to fail")
         } catch {
@@ -161,7 +162,7 @@ private struct `Adapters preserve directional behavior and composition failure o
     }
 
     @Test
-    func `Isomorphism weakens and composes without adding failures`() throws {
+    fileprivate func `Isomorphism weakens and composes without adding failures`() throws {
         let isomorphism = Optic<Int, Int, String, String>.Isomorphism(
             forward: String.init,
             backward: { Int($0)! }
@@ -182,4 +183,9 @@ private struct `Adapters preserve directional behavior and composition failure o
         #expect(try composed.forward(42) == 42)
         #expect(composed.backward(42) == 42)
     }
+}
+
+@Suite
+struct `Adapter Tests` {
+    @Suite struct Unit {}
 }

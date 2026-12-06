@@ -48,20 +48,21 @@ private func observe(
 private func requireCopyable<Value: Copyable>(_: Value) {}
 private func requireEscapable<Value: Escapable>(_: Value) {}
 
-@Suite
-private struct `Prism families obey matching laws and preserve input ownership` {
-    let prism = Optic<Choice<Int>, Choice<String>, Int, String>.Prism(
-        match: {
-            switch $0 {
-            case .value(let value): .right(value)
-            case .empty: .left(.empty)
-            }
-        },
-        embed: Choice<String>.value
-    )
+extension `Prism Tests`.Unit {
+    fileprivate var prism: Optic<Choice<Int>, Choice<String>, Int, String>.Prism {
+        .init(
+            match: {
+                switch $0 {
+                case .value(let value): .right(value)
+                case .empty: .left(.empty)
+                }
+            },
+            embed: Choice<String>.value
+        )
+    }
 
     @Test
-    func `reusable law suite validates matching and embedding`() {
+    fileprivate func `reusable law suite validates matching and embedding`() {
         let prism = Optic<Choice<Int>, Choice<Int>, Int, Int>.Prism(
             match: {
                 switch $0 {
@@ -77,7 +78,7 @@ private struct `Prism families obey matching laws and preserve input ownership` 
     }
 
     @Test
-    func `matching a focus preserves its source value`() {
+    fileprivate func `matching a focus preserves its source value`() {
         guard case .right(let value) = prism.match(.value(2)) else {
             Issue.record("Expected a matching focus")
             return
@@ -86,12 +87,12 @@ private struct `Prism families obey matching laws and preserve input ownership` 
     }
 
     @Test
-    func `embedding a replacement constructs the target`() {
+    fileprivate func `embedding a replacement constructs the target`() {
         #expect(prism.embed("two") == Choice<String>.value("two"))
     }
 
     @Test
-    func `nonmatching source reconstructs the transformed target`() {
+    fileprivate func `nonmatching source reconstructs the transformed target`() {
         guard case .left(let target) = prism.match(.empty) else {
             Issue.record("Expected a reconstructed target")
             return
@@ -100,7 +101,7 @@ private struct `Prism families obey matching laws and preserve input ownership` 
     }
 
     @Test
-    func `matching after embedding is identity`() {
+    fileprivate func `matching after embedding is identity`() {
         let prism = Optic<Choice<Int>, Choice<Int>, Int, Int>.Prism(
             match: {
                 switch $0 {
@@ -119,7 +120,7 @@ private struct `Prism families obey matching laws and preserve input ownership` 
     }
 
     @Test
-    func `embedding after a successful match is identity`() {
+    fileprivate func `embedding after a successful match is identity`() {
         let prism = Optic<Choice<Int>, Choice<Int>, Int, Int>.Prism(
             match: {
                 switch $0 {
@@ -139,7 +140,7 @@ private struct `Prism families obey matching laws and preserve input ownership` 
     }
 
     @Test
-    func `noncopyable source is consumed into either branch`() {
+    fileprivate func `noncopyable source is consumed into either branch`() {
         let prism = Optic<LinearChoice, LinearChoice, Token, Token>.Prism(
             match: { source in
                 switch consume source {
@@ -163,7 +164,7 @@ private struct `Prism families obey matching laws and preserve input ownership` 
     }
 
     @Test
-    func `nonescapable input sorts are consumed into escapable result sorts`() {
+    fileprivate func `nonescapable input sorts are consumed into escapable result sorts`() {
         let prism = Optic<
             ScopedChoice,
             Observation,

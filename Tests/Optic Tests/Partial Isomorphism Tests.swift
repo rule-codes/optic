@@ -16,38 +16,41 @@ private struct Unique: ~Copyable {
     let value: Int
 }
 
-@Suite
-private struct `Partial isomorphisms preserve supported inverses failure origins and ownership` {
-    let first = Optic<Int, Int, Int, Int>.Isomorphism.Partial(
-        forward: { value throws(FirstFailure) in
-            guard (0...10).contains(value) else { throw .forward }
-            return value + 10
-        },
-        backward: { value throws(FirstFailure) in
-            guard (10...20).contains(value) else { throw .backward }
-            return value - 10
-        }
-    )
+extension `Isomorphism Tests`.Unit {
+    fileprivate var first: Optic<Int, Int, Int, Int>.Isomorphism.Partial<FirstFailure, FirstFailure> {
+        .init(
+            forward: { value throws(FirstFailure) in
+                guard (0...10).contains(value) else { throw .forward }
+                return value + 10
+            },
+            backward: { value throws(FirstFailure) in
+                guard (10...20).contains(value) else { throw .backward }
+                return value - 10
+            }
+        )
+    }
 
-    let second = Optic<Int, Int, Int, Int>.Isomorphism.Partial(
-        forward: { value throws(SecondFailure) in
-            guard (15...25).contains(value) else { throw .forward }
-            return value + 10
-        },
-        backward: { value throws(SecondFailure) in
-            guard (25...35).contains(value) else { throw .backward }
-            return value - 10
-        }
-    )
+    fileprivate var second: Optic<Int, Int, Int, Int>.Isomorphism.Partial<SecondFailure, SecondFailure> {
+        .init(
+            forward: { value throws(SecondFailure) in
+                guard (15...25).contains(value) else { throw .forward }
+                return value + 10
+            },
+            backward: { value throws(SecondFailure) in
+                guard (25...35).contains(value) else { throw .backward }
+                return value - 10
+            }
+        )
+    }
 
     @Test(arguments: Array(0...10))
-    func `successful directions obey both inverse laws`(value: Int) throws {
+    fileprivate func `successful directions obey both inverse laws`(value: Int) throws {
         #expect(try first.backward(first.forward(value)) == value)
         #expect(try first.forward(first.backward(value + 10)) == value + 10)
     }
 
     @Test(arguments: Array(5...10))
-    func `composition restricts the supported domain and preserves inverses`(value: Int) throws {
+    fileprivate func `composition restricts the supported domain and preserves inverses`(value: Int) throws {
         let composed = first.appending(second)
         #expect(try composed.forward(value) == value + 20)
         #expect(try composed.backward(composed.forward(value)) == value)
@@ -55,7 +58,7 @@ private struct `Partial isomorphisms preserve supported inverses failure origins
     }
 
     @Test
-    func `composition retains failure origin in each direction`() {
+    fileprivate func `composition retains failure origin in each direction`() {
         let composed = first.appending(second)
         #expect(throws: Either<FirstFailure, SecondFailure>.left(.forward)) {
             try composed.forward(-1)
@@ -72,7 +75,7 @@ private struct `Partial isomorphisms preserve supported inverses failure origins
     }
 
     @Test
-    func `reversal exchanges directions and failure types`() throws {
+    fileprivate func `reversal exchanges directions and failure types`() throws {
         let asymmetric = Optic<Int, Int, Int, Int>.Isomorphism.Partial(
             forward: first.forward,
             backward: { value throws(SecondFailure) in
@@ -90,7 +93,7 @@ private struct `Partial isomorphisms preserve supported inverses failure origins
     }
 
     @Test
-    func `total composition preserves exact failure types`() throws {
+    fileprivate func `total composition preserves exact failure types`() throws {
         let identity = Optic<Int, Int, Int, Int>.Isomorphism.identity
         let left: Optic<Int, Int, Int, Int>.Isomorphism.Partial<FirstFailure, FirstFailure> =
             identity.partial.appending(first)
@@ -110,14 +113,14 @@ private struct `Partial isomorphisms preserve supported inverses failure origins
     }
 
     @Test
-    func `weakening exposes the same directional transformations`() throws {
+    fileprivate func `weakening exposes the same directional transformations`() throws {
         let adapter: Optic<Int, Int, Int, Int>.Adapter<FirstFailure, FirstFailure> = first.adapter
         #expect(try adapter.forward(5) == first.forward(5))
         #expect(try adapter.backward(15) == first.backward(15))
     }
 
     @Test
-    func `noncopyable representations retain ownership through composition`() {
+    fileprivate func `noncopyable representations retain ownership through composition`() {
         let unwrap = Optic<Unique, Unique, Int, Int>.Isomorphism.Partial(
             forward: { (value: consuming Unique) in value.value },
             backward: { Unique(value: $0) }

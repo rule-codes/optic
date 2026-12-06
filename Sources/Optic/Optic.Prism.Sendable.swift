@@ -19,14 +19,3 @@ where
         }
     }
 }
-
-extension Optic
-where
-    Source: Copyable & Escapable,
-    Target == Source,
-    Focus: Copyable & Escapable,
-    Replacement == Focus
-{
-    @available(*, deprecated, message: "rewrite: Prism.Sendable")
-    public typealias SendablePrism = Prism.Sendable
-}

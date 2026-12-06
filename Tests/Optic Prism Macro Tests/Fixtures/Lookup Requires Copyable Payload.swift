@@ -8,7 +8,7 @@ struct Factory: __OpticPrismAccessible {
 
 extension Factory.Prisms {
     var token: Optic<Factory, Factory, Token, Token>.Prism {
-        .init(match: { _ in .right(Token(42)) }, embed: { _ in Factory() })
+        .init(match: { _ in .right(Token()) }, embed: { _ in Factory() })
     }
 }
 

@@ -179,11 +179,13 @@
         case empty
     }
 
-    @Prisms
-    @dynamicMemberLookup
-    public enum PublicNode<Value> {
-        case leaf(Value)
-        case empty
+    enum Public {
+        @Prisms
+        @dynamicMemberLookup
+        public enum Node<Value> {
+            case leaf(Value)
+            case empty
+        }
     }
 
     @Prisms
@@ -244,8 +246,8 @@
 
     @Test
     func `generic and nested enums retain dynamic member access`() {
-        #expect(PublicNode.leaf(42).leaf == 42)
-        #expect(PublicNode<String>.empty.leaf == nil)
+        #expect(Public.Node.leaf(42).leaf == 42)
+        #expect(Public.Node<String>.empty.leaf == nil)
         #expect(PackageNode.leaf(7).leaf == 7)
         #expect(Namespace.Node.leaf("nested").leaf == "nested")
         #expect(GenericChoice<Int>.prisms.value.extract(.value(payload: 42)) == 42)

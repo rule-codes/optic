@@ -13,7 +13,7 @@
         }
 
         static func expansion(_ analysis: Algebra.Shape.Syntax.Properties) -> [DeclSyntax] {
-            do {
+            do throws(Algebra.Shape.Failure) {
                 let structure = analysis.declaration
                 let whole = structure.name.text
                 let access =
@@ -32,7 +32,7 @@
                 let record = try Algebra.Shape.Syntax.Record(fields.map { .init($0.name, type: $0.type) })
                 let wholeValue = record.projecting("whole")
                 let input = Algebra.Shape.Syntax.Interpretation.Product.product([wholeValue, .value("part")])
-                let properties = try fields.map { selected in
+                let properties = try fields.map { selected throws(Algebra.Shape.Failure) in
                     let lens = try Algebra.Shape.Lens.coordinate(selected.name, in: record.algebra)
                     let focus = try wholeValue.applying(lens.get).expression
                     let reconstruction = try record.constructing(whole, from: input.applying(lens.put))

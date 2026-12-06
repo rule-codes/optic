@@ -4,10 +4,9 @@
         import Foundation
         import Testing
 
-        @Suite
-        private struct `Prism accessibility compiler contracts` {
+        extension `Prism Tests`.Integration {
             @Test
-            func `public consumers preserve syntax access and ownership boundaries`() throws {
+            fileprivate func `public consumers preserve syntax access and ownership boundaries`() throws {
                 let files = FileManager.default
                 let products = try Compiler.Products(holding: "Optic Prism Macro", above: Bundle.module)
                 let fixtures = try #require(Bundle.module.resourceURL)
@@ -45,7 +44,7 @@
                     ("Public Consumer.swift", nil),
                     ("Bare Function Member.swift", "has no member 'leaf'"),
                     ("Lookup Requires Opt In.swift", "enum case 'leaf' cannot be used as an instance member"),
-                    ("Lookup Requires Copyable Source.swift", "requires that 'LinearNode' conform to 'Copyable'"),
+                    ("Lookup Requires Copyable Source.swift", "requires that 'Linear.Node' conform to 'Copyable'"),
                     ("Lookup Requires Copyable Payload.swift", "requires that 'Token' conform to 'Copyable'"),
                 ]
                 for fixture in cases {
@@ -64,6 +63,11 @@
                     }
                 }
             }
+        }
+
+        @Suite
+        struct `Prism Tests` {
+            @Suite struct Integration {}
         }
     #endif
 #endif

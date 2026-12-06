@@ -2,15 +2,8 @@ import Either
 import Optic
 import Testing
 
-typealias TestIsomorphism<Whole, Part> = Optic<Whole, Whole, Part, Part>.Isomorphism
-typealias TestLens<Whole, Part> = Optic<Whole, Whole, Part, Part>.Lens
-typealias TestPrism<Whole, Part> = Optic<Whole, Whole, Part, Part>.Prism
-typealias TestAffine<Whole, Part> = Optic<Whole, Whole, Part, Part>.Affine
-typealias TestTraversal<Whole, Part> = Optic<Whole, Whole, Part, Part>.Traversal
-typealias TestSetter<Whole, Part> = Optic<Whole, Whole, Part, Part>.Setter
-
 func expectIsomorphismLaws<Whole: Equatable, Part: Equatable>(
-    _ isomorphism: TestIsomorphism<Whole, Part>,
+    _ isomorphism: Optic<Whole, Whole, Part, Part>.Isomorphism,
     whole: Whole,
     part: Part
 ) {
@@ -23,7 +16,7 @@ func expectIsomorphismLaws<Whole: Equatable, Part: Equatable>(
 }
 
 func expectPrismLaws<Whole: Equatable, Part: Equatable>(
-    _ prism: TestPrism<Whole, Part>,
+    _ prism: Optic<Whole, Whole, Part, Part>.Prism,
     whole: Whole,
     part: Part
 ) {

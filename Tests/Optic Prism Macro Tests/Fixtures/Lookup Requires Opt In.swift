@@ -1,3 +1,3 @@
 import AccessibilityFixture
 
-let value: Int? = PlainNode.leaf(42).leaf
+let value: Int? = Plain.Node.leaf(42).leaf

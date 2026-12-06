@@ -5,18 +5,19 @@ private struct IsomorphismBox<Value: Equatable>: Equatable {
     var value: Value
 }
 
-@Suite
-struct `Isomorphism families obey inverse laws and support polymorphic mapping` {
-    let isomorphism = Optic<(Int, Int), (Int, Int), String, String>.Isomorphism(
-        forward: { "\($0.0):\($0.1)" },
-        backward: { value in
-            let separator = value.firstIndex(of: ":")!
-            return (
-                Int(value[..<separator])!,
-                Int(value[value.index(after: separator)...])!
-            )
-        }
-    )
+extension `Isomorphism Tests`.Unit {
+    var isomorphism: Optic<(Int, Int), (Int, Int), String, String>.Isomorphism {
+        .init(
+            forward: { "\($0.0):\($0.1)" },
+            backward: { value in
+                let separator = value.firstIndex(of: ":")!
+                return (
+                    Int(value[..<separator])!,
+                    Int(value[value.index(after: separator)...])!
+                )
+            }
+        )
+    }
 
     @Test
     func `reusable law suite validates both inverse equations`() {

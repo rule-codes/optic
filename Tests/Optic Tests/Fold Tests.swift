@@ -23,31 +23,34 @@ private enum Choice<Value>: Equatable where Value: Equatable {
 private func requireCopyable<Value: Copyable>(_: Value) {}
 private func requireEscapable<Value: Escapable>(_: Value) {}
 
-@Suite
-private struct `Folds preserve borrowed focus visits through weakening and composition` {
-    let value = Optic<LinearChoice, LinearChoice, Token, Token>.Fold { source, visit in
-        switch source {
-        case .value(let token):
-            visit(token)
-            return true
+extension `Fold Tests`.Unit {
+    fileprivate var value: Optic<LinearChoice, LinearChoice, Token, Token>.Fold {
+        .init { source, visit in
+            switch source {
+            case .value(let token):
+                visit(token)
+                return true
 
-        case .other:
-            return false
+            case .other:
+                return false
+            }
         }
     }
 
-    let copyableValue = Optic<Choice<Int>, Choice<Int>, Int, Int>.Prism(
-        match: {
-            switch $0 {
-            case .value(let value): .right(value)
-            case .empty: .left(.empty)
-            }
-        },
-        embed: Choice<Int>.value
-    )
+    fileprivate var copyableValue: Optic<Choice<Int>, Choice<Int>, Int, Int>.Prism {
+        .init(
+            match: {
+                switch $0 {
+                case .value(let value): .right(value)
+                case .empty: .left(.empty)
+                }
+            },
+            embed: Choice<Int>.value
+        )
+    }
 
     @Test
-    func `a noncopyable source is visited without being consumed`() {
+    fileprivate func `a noncopyable source is visited without being consumed`() {
         let source = LinearChoice.value(Token(value: 4))
         var seen = 0
         let visited = value(source) { token in seen = token.value }
@@ -68,7 +71,7 @@ private struct `Folds preserve borrowed focus visits through weakening and compo
     }
 
     @Test
-    func `a prism weakens to a fold that agrees with its match`() {
+    fileprivate func `a prism weakens to a fold that agrees with its match`() {
         let fold = Optic<Choice<Int>, Choice<Int>, Int, Int>.Fold(copyableValue)
 
         #expect(fold.extract(.value(6)) == 6)
@@ -86,7 +89,7 @@ private struct `Folds preserve borrowed focus visits through weakening and compo
     }
 
     @Test
-    func `a lens and an affine weaken to folds`() {
+    fileprivate func `a lens and an affine weaken to folds`() {
         let lens = Optic<Choice<Int>, Choice<Int>, Choice<Int>, Choice<Int>>.Lens.identity
         let affine = Optic<Choice<Int>, Choice<Int>, Int, Int>.Affine(copyableValue)
 
@@ -96,7 +99,7 @@ private struct `Folds preserve borrowed focus visits through weakening and compo
     }
 
     @Test
-    func `folds compose through borrowed focuses`() {
+    fileprivate func `folds compose through borrowed focuses`() {
         let inner = Optic<Token, Token, Int, Int>.Fold { token, visit in
             visit(token.value)
             return true
@@ -113,7 +116,7 @@ private struct `Folds preserve borrowed focus visits through weakening and compo
     }
 
     @Test
-    func `a composed fold reports a visit when any outer focus matches, not only the last`() {
+    fileprivate func `a composed fold reports a visit when any outer focus matches, not only the last`() {
         let pair = Optic<[Choice<Int>], [Choice<Int>], Choice<Int>, Choice<Int>>.Fold { source, visit in
             for element in source { visit(element) }
             return !source.isEmpty
@@ -130,7 +133,7 @@ private struct `Folds preserve borrowed focus visits through weakening and compo
     }
 
     @Test
-    func `a nonescapable focus is lent to the visitor`() {
+    fileprivate func `a nonescapable focus is lent to the visitor`() {
         let fold = Optic<Int, Int, ScopedToken, ScopedToken>.Fold { source, visit in
             visit(ScopedToken(value: source))
             return true
@@ -141,4 +144,9 @@ private struct `Folds preserve borrowed focus visits through weakening and compo
         #expect(visited)
         #expect(seen == 7)
     }
+}
+
+@Suite
+struct `Fold Tests` {
+    @Suite struct Unit {}
 }

@@ -20,9 +20,11 @@
         var doubled: Int { value * 2 }
     }
 
-    @Isomorphism
-    public struct PublicBox<Value> {
-        public var value: Value
+    enum Public {
+        @Isomorphism
+        public struct Box<Value> {
+            public var value: Value
+        }
     }
 
     @Test
@@ -53,9 +55,9 @@
 
     @Test
     func `public generic derivation exposes its type changing projection`() {
-        let isomorphism = PublicBox<Int>.isomorphisms.memberwise(to: String.self)
+        let isomorphism = Public.Box<Int>.isomorphisms.memberwise(to: String.self)
 
-        #expect(isomorphism.forward(PublicBox(value: 42)) == 42)
+        #expect(isomorphism.forward(Public.Box(value: 42)) == 42)
         #expect(isomorphism.backward("forty-two").value == "forty-two")
     }
 #endif

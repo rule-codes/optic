@@ -2,13 +2,12 @@ import Testing
 
 @testable import Optic
 
-@Suite
 @MainActor
-struct `Traversals preserve focus order through updates composition and conversion` {
+extension `Traversal Tests`.Unit {
 
     @Test
     func `get extracts all focused values`() {
-        let each: TestTraversal<[Int], Int> = .each
+        let each: Optic<[Int], [Int], Int, Int>.Traversal = .each
 
         #expect(each.get([1, 2, 3]) == [1, 2, 3])
         #expect(each.get([]) == [])
@@ -16,7 +15,7 @@ struct `Traversals preserve focus order through updates composition and conversi
 
     @Test
     func `modify transforms all focused values`() {
-        let each: TestTraversal<[Int], Int> = .each
+        let each: Optic<[Int], [Int], Int, Int>.Traversal = .each
 
         let result = each.modify([1, 2, 3]) { $0 * 2 }
         #expect(result == [2, 4, 6])
@@ -24,10 +23,10 @@ struct `Traversals preserve focus order through updates composition and conversi
 
     @Test
     func `composing chains two traversals`() {
-        let outerEach: TestTraversal<[[Int]], [Int]> = .each
-        let innerEach: TestTraversal<[Int], Int> = .each
+        let outerEach: Optic<[[Int]], [[Int]], [Int], [Int]>.Traversal = .each
+        let innerEach: Optic<[Int], [Int], Int, Int>.Traversal = .each
 
-        let composed = TestTraversal.composing(outerEach, innerEach)
+        let composed = Optic.Traversal.composing(outerEach, innerEach)
 
         let nested = [[1, 2], [3, 4, 5]]
         #expect(composed.get(nested) == [1, 2, 3, 4, 5])
@@ -38,8 +37,8 @@ struct `Traversals preserve focus order through updates composition and conversi
 
     @Test
     func `appending chains traversals`() {
-        let outerEach: TestTraversal<[[Int]], [Int]> = .each
-        let innerEach: TestTraversal<[Int], Int> = .each
+        let outerEach: Optic<[[Int]], [[Int]], [Int], [Int]>.Traversal = .each
+        let innerEach: Optic<[Int], [Int], Int, Int>.Traversal = .each
 
         let composed = outerEach.appending(innerEach)
 
@@ -52,7 +51,7 @@ struct `Traversals preserve focus order through updates composition and conversi
 
     @Test
     func `identity focuses on the single whole value`() {
-        let id: TestTraversal<Int, Int> = .identity
+        let id: Optic<Int, Int, Int, Int>.Traversal = .identity
 
         #expect(id.get(42) == [42])
         #expect(id.modify(42) { $0 * 2 } == 84)
@@ -60,7 +59,7 @@ struct `Traversals preserve focus order through updates composition and conversi
 
     @Test
     func `set sets all focused values to the same value`() {
-        let each: TestTraversal<[Int], Int> = .each
+        let each: Optic<[Int], [Int], Int, Int>.Traversal = .each
 
         let result = each.set([1, 2, 3], 99)
         #expect(result == [99, 99, 99])
@@ -68,7 +67,7 @@ struct `Traversals preserve focus order through updates composition and conversi
 
     @Test
     func `get returns one focus for each element`() {
-        let each: TestTraversal<[Int], Int> = .each
+        let each: Optic<[Int], [Int], Int, Int>.Traversal = .each
 
         #expect(each.get([1, 2, 3]).count == 3)
         #expect(each.get([]).isEmpty)
@@ -76,7 +75,7 @@ struct `Traversals preserve focus order through updates composition and conversi
 
     @Test
     func `isEmpty returns true when no focused elements`() {
-        let each: TestTraversal<[Int], Int> = .each
+        let each: Optic<[Int], [Int], Int, Int>.Traversal = .each
 
         #expect(each.isEmpty([1, 2, 3]) == false)
         #expect(each.isEmpty([]) == true)
@@ -84,7 +83,7 @@ struct `Traversals preserve focus order through updates composition and conversi
 
     @Test
     func `each focuses on all array elements`() {
-        let each: TestTraversal<[String], String> = .each
+        let each: Optic<[String], [String], String, String>.Traversal = .each
 
         #expect(each.get(["a", "b", "c"]) == ["a", "b", "c"])
         #expect(each.modify(["a", "b", "c"]) { $0.uppercased() } == ["A", "B", "C"])
@@ -92,7 +91,7 @@ struct `Traversals preserve focus order through updates composition and conversi
 
     @Test
     func `Traversal construction preserves the source affine focus behavior`() {
-        let firstAffine = TestAffine<[Int], Int>(
+        let firstAffine = Optic<[Int], [Int], Int, Int>.Affine(
             extract: { $0.first },
             set: { array, value in
                 guard !array.isEmpty else { return array }
@@ -102,7 +101,7 @@ struct `Traversals preserve focus order through updates composition and conversi
             }
         )
 
-        let traversal = TestTraversal(firstAffine)
+        let traversal = Optic.Traversal(firstAffine)
 
         #expect(traversal.get([1, 2, 3]) == [1])
         #expect(traversal.get([]) == [])
@@ -116,12 +115,12 @@ struct `Traversals preserve focus order through updates composition and conversi
             var y: Int
         }
 
-        let xLens = TestLens<Point, Int>(
+        let xLens = Optic<Point, Point, Int, Int>.Lens(
             get: { $0.x },
             set: { Point(x: $1, y: $0.y) }
         )
 
-        let traversal = TestTraversal(xLens)
+        let traversal = Optic.Traversal(xLens)
 
         let point = Point(x: 10, y: 20)
         #expect(traversal.get(point) == [10])
@@ -130,12 +129,12 @@ struct `Traversals preserve focus order through updates composition and conversi
 
     @Test
     func `Traversal construction preserves the source prism focus behavior`() {
-        let somePrism = TestPrism<Int?, Int>(
+        let somePrism = Optic<Int?, Int?, Int, Int>.Prism(
             embed: { $0 },
             extract: { $0 }
         )
 
-        let traversal = TestTraversal(somePrism)
+        let traversal = Optic.Traversal(somePrism)
 
         #expect(traversal.get(42) == [42])
         #expect(traversal.get(nil) == [])
@@ -145,12 +144,12 @@ struct `Traversals preserve focus order through updates composition and conversi
 
     @Test
     func `Traversal construction preserves the source isomorphism focus behavior`() {
-        let iso = TestIsomorphism<[Int], [Int]>(
+        let iso = Optic<[Int], [Int], [Int], [Int]>.Isomorphism(
             forward: { $0.reversed() },
             backward: { $0.reversed() }
         )
 
-        let traversal = TestTraversal(iso)
+        let traversal = Optic.Traversal(iso)
 
         #expect(traversal.get([1, 2, 3]) == [[3, 2, 1]])
 
@@ -163,15 +162,15 @@ struct `Traversals preserve focus order through updates composition and conversi
             var sections: [[String]]
         }
 
-        let sectionsLens = TestLens<Document, [[String]]>(
+        let sectionsLens = Optic<Document, Document, [[String]], [[String]]>.Lens(
             get: { $0.sections },
             set: { Document(sections: $1) }
         )
 
-        let outerEach: TestTraversal<[[String]], [String]> = .each
-        let innerEach: TestTraversal<[String], String> = .each
+        let outerEach: Optic<[[String]], [[String]], [String], [String]>.Traversal = .each
+        let innerEach: Optic<[String], [String], String, String>.Traversal = .each
 
-        let allWords = TestTraversal(sectionsLens)
+        let allWords = Optic.Traversal(sectionsLens)
             .appending(outerEach)
             .appending(innerEach)
 
@@ -182,4 +181,9 @@ struct `Traversals preserve focus order through updates composition and conversi
         let uppercased = allWords.modify(doc) { $0.uppercased() }
         #expect(uppercased.sections == [["HELLO", "WORLD"], ["FOO", "BAR"]])
     }
+}
+
+@Suite
+struct `Traversal Tests` {
+    @Suite struct Unit {}
 }

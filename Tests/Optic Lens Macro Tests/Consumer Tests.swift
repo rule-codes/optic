@@ -20,9 +20,11 @@
         var doubled: Int { value * 2 }
     }
 
-    @Lenses
-    public struct PublicBox<Value> {
-        public var value: Value
+    enum Public {
+        @Lenses
+        public struct Box<Value> {
+            public var value: Value
+        }
     }
 
     @Test
@@ -53,9 +55,9 @@
 
     @Test
     func `public generic derivation exposes its type changing lens`() {
-        let lens = PublicBox<Int>.lenses.value(to: String.self)
+        let lens = Public.Box<Int>.lenses.value(to: String.self)
 
-        #expect(lens.get(PublicBox(value: 42)) == 42)
-        #expect(lens.set(PublicBox(value: 42), "forty-two").value == "forty-two")
+        #expect(lens.get(Public.Box(value: 42)) == 42)
+        #expect(lens.set(Public.Box(value: 42), "forty-two").value == "forty-two")
     }
 #endif

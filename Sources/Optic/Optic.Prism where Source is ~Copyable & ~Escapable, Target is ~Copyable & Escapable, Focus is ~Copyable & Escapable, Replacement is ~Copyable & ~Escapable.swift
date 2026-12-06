@@ -14,9 +14,4 @@ where
             }
         }
     }
-
-    @available(*, deprecated, message: "rewrite: affine")
-    public func asAffine() -> Optic<Source, Target, Focus, Replacement>.Affine {
-        affine
-    }
 }

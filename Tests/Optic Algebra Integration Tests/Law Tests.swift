@@ -14,7 +14,7 @@
             case value(Int)
         }
 
-        @Test func lensAndIsomorphismLawsTransportTheChosenAlgebra() {
+        @Test func `lens and isomorphism laws transport the chosen algebra`() {
             let values = [-2, 0, 3].map { Count(value: $0) }
             let lens = Count.lenses.value
             for value in values {
@@ -31,7 +31,7 @@
             #expect(monoid.combining(Count(value: 2), Count(value: 3)).value == 5)
         }
     #endif
-    @Test func namedIsomorphismsReuseExistingProductsAndSums() {
+    @Test func `named isomorphisms reuse existing products and sums`() {
         #if Bifunctor
             let distribute:
                 Optic<Pair<Int, Either<String, Bool>>, Pair<Int, Either<String, Bool>>, Either<Pair<Int, String>, Pair<Int, Bool>>, Either<Pair<Int, String>, Pair<Int, Bool>>>.Isomorphism =
@@ -51,7 +51,7 @@
         #expect(unit.forward(unit.backward(42)) == 42)
     }
     #if Macro
-        @Test func prismAndAffineRebuildPreserveCases() {
+        @Test func `prism and affine rebuild preserve cases`() {
             let prism = Choice.prisms.value
             for value in [Choice.none, .value(1), .value(2)] {
                 switch prism.match(value) {
@@ -68,7 +68,7 @@
         }
     #endif
 
-    @Test func sumUnitsAndAssociativityRoundTripBothDirections() {
+    @Test func `sum units and associativity round trip both directions`() {
         let zero: Optic<Either<Never, Int>, Either<Never, Int>, Int, Int>.Isomorphism = .zero()
         #expect(zero.forward(zero.backward(42)) == 42)
         let iso: Optic<Either<Either<Int, String>, Bool>, Either<Either<Int, String>, Bool>, Either<Int, Either<String, Bool>>, Either<Int, Either<String, Bool>>>.Isomorphism =
@@ -78,7 +78,7 @@
         let targets: [Either<Int, Either<String, Bool>>] = [.left(1), .right(.left("x")), .right(.right(true))]
         for value in targets { #expect(iso.forward(iso.backward(value)) == value) }
     }
-    @Test func traversalIdentityCompositionAndReconstructionArity() {
+    @Test func `traversal identity composition and reconstruction arity`() {
         let traversal = Optic<[Int], [Int], Int, Int>.Traversal.each
         let samples = [[], [1], [1, 2, 3]]
         for source in samples {

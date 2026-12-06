@@ -13,7 +13,7 @@
         }
 
         static func expansion(_ analysis: Algebra.Shape.Syntax.Properties) -> [DeclSyntax] {
-            do {
+            do throws(Algebra.Shape.Failure) {
                 let structure = analysis.declaration
                 let whole = structure.name.text
                 let fields = analysis.fields.map { (name: $0.name, type: $0.type.trimmedDescription) }

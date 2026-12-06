@@ -29,12 +29,6 @@
             )
         }
 
-        @available(*, deprecated, renamed: "associativity()")
-        public static func productAssociativity<A, B, C>() -> Self
-        where Source == Pair<Pair<A, B>, C>, Focus == Pair<A, Pair<B, C>> {
-            associativity()
-        }
-
         /// The sum associativity isomorphism `(A + B) + C ≅ A + (B + C)`.
         public static func associativity<A, B, C>() -> Self
         where Source == Either<Either<A, B>, C>, Focus == Either<A, Either<B, C>> {
@@ -56,20 +50,9 @@
             )
         }
 
-        @available(*, deprecated, renamed: "associativity()")
-        public static func sumAssociativity<A, B, C>() -> Self
-        where Source == Either<Either<A, B>, C>, Focus == Either<A, Either<B, C>> {
-            associativity()
-        }
-
         /// The left unit isomorphism `1 × A ≅ A`.
         public static func unit() -> Self where Source == Pair<Void, Focus> {
             .init(forward: { $0.second }, backward: { Pair((), $0) })
-        }
-
-        @available(*, deprecated, renamed: "unit()")
-        public static func leftUnit() -> Self where Source == Pair<Void, Focus> {
-            unit()
         }
 
         /// The right unit isomorphism `A × 1 ≅ A`.
@@ -77,29 +60,14 @@
             .init(forward: { $0.first }, backward: { Pair($0, ()) })
         }
 
-        @available(*, deprecated, renamed: "unit()")
-        public static func rightUnit() -> Self where Source == Pair<Focus, Void> {
-            unit()
-        }
-
         /// The left zero isomorphism `0 + A ≅ A`.
         public static func zero() -> Self where Source == Either<Never, Focus> {
             .init(forward: { $0.value }, backward: { .right($0) })
         }
 
-        @available(*, deprecated, renamed: "zero()")
-        public static func leftZero() -> Self where Source == Either<Never, Focus> {
-            zero()
-        }
-
         /// The right zero isomorphism `A + 0 ≅ A`.
         public static func zero() -> Self where Source == Either<Focus, Never> {
             .init(forward: { $0.value }, backward: { .left($0) })
-        }
-
-        @available(*, deprecated, renamed: "zero()")
-        public static func rightZero() -> Self where Source == Either<Focus, Never> {
-            zero()
         }
 
         /// The distributivity isomorphism `A × (B + C) ≅ (A × B) + (A × C)`.
@@ -111,8 +79,4 @@
             )
         }
     }
-
-    @available(*, deprecated, renamed: "Optic.Isomorphism")
-    public typealias AlgebraicIsomorphisms<Source, Target, Focus, Replacement> =
-        Optic<Source, Target, Focus, Replacement>.Isomorphism
 #endif

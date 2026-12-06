@@ -1,27 +1,32 @@
 import Either
 import Optic
 
-enum FirstForward: Swift.Error { case failed }
-enum FirstBackward: Swift.Error { case failed }
-enum SecondForward: Swift.Error { case failed }
-enum SecondBackward: Swift.Error { case failed }
+enum First {
+    enum Forward: Swift.Error { case failed }
+    enum Backward: Swift.Error { case failed }
+}
 
-func firstForward(_ value: Int) throws(FirstForward) -> String {
+enum Second {
+    enum Forward: Swift.Error { case failed }
+    enum Backward: Swift.Error { case failed }
+}
+
+func firstForward(_ value: Int) throws(First.Forward) -> String {
     guard value >= 0 else { throw .failed }
     return String(value)
 }
 
-func firstBackward(_ value: String) throws(FirstBackward) -> Int {
+func firstBackward(_ value: String) throws(First.Backward) -> Int {
     guard let value = Int(value) else { throw .failed }
     return value
 }
 
-func secondForward(_ value: String) throws(SecondForward) -> Double {
+func secondForward(_ value: String) throws(Second.Forward) -> Double {
     guard let value = Double(value) else { throw .failed }
     return value
 }
 
-func secondBackward(_ value: Double) throws(SecondBackward) -> String {
+func secondBackward(_ value: Double) throws(Second.Backward) -> String {
     String(value)
 }
 
@@ -33,7 +38,7 @@ struct Linear: ~Copyable {
     let value: Int
 }
 
-func proveAdapterCapabilities() throws {
+func proveAdapterCapabilities() {
     let total = Optic<Int, Int, String, String>.Adapter(
         forward: String.init,
         backward: {
@@ -48,6 +53,16 @@ func proveAdapterCapabilities() throws {
     let totalBackward: Int = totalExact.backward("42")
     _ = (totalForward, totalBackward)
 
+    let second = Optic<String, String, Double, Double>.Adapter(
+        forward: secondForward,
+        backward: secondBackward
+    )
+    let normalizedForward: Optic<Int, Int, Double, Double>.Adapter<Second.Forward, Second.Backward> =
+        total >>> second
+    _ = normalizedForward
+}
+
+func proveForwardFailure() throws(First.Forward) {
     let forwardOnly = Optic<Int, Int, String, String>.Adapter(
         forward: firstForward,
         backward: {
@@ -57,29 +72,33 @@ func proveAdapterCapabilities() throws {
             return value
         }
     )
-    let forwardExact: Optic<Int, Int, String, String>.Adapter<FirstForward, Never> =
+    let forwardExact: Optic<Int, Int, String, String>.Adapter<First.Forward, Never> =
         forwardOnly
     let forwardValue: String = try forwardExact.forward(42)
     let backwardValue: Int = forwardExact.backward("42")
     _ = (forwardValue, backwardValue)
+}
 
+func proveBackwardFailure() throws(First.Backward) {
     let backwardOnly = Optic<Int, Int, String, String>.Adapter(
         forward: String.init,
         backward: firstBackward
     )
-    let backwardExact: Optic<Int, Int, String, String>.Adapter<Never, FirstBackward> =
+    let backwardExact: Optic<Int, Int, String, String>.Adapter<Never, First.Backward> =
         backwardOnly
     let totalValue: String = backwardExact.forward(42)
     let fallibleValue: Int = try backwardExact.backward("42")
     _ = (totalValue, fallibleValue)
+}
 
+func proveComposition() {
     let independent = Optic<Int, Int, String, String>.Adapter(
         forward: firstForward,
         backward: firstBackward
     )
     let independentExact:
         Optic<Int, Int, String, String>
-            .Adapter<FirstForward, FirstBackward> = independent
+            .Adapter<First.Forward, First.Backward> = independent
     _ = independentExact
 
     let second = Optic<String, String, Double, Double>.Adapter(
@@ -88,17 +107,17 @@ func proveAdapterCapabilities() throws {
     )
     let composed:
         Optic<Int, Int, Double, Double>.Adapter<
-            Either<FirstForward, SecondForward>,
-            Either<FirstBackward, SecondBackward>
+            Either<First.Forward, Second.Forward>,
+            Either<First.Backward, Second.Backward>
         > = independent >>> second
     _ = composed
 
-    let normalizedForward: Optic<Int, Int, Double, Double>.Adapter<SecondForward, SecondBackward> =
-        total >>> second
-    let normalizedBackward: Optic<Int, Int, String, String>.Adapter<FirstForward, FirstBackward> =
+    let normalizedBackward: Optic<Int, Int, String, String>.Adapter<First.Forward, First.Backward> =
         independent >>> Optic<String, String, String, String>.Isomorphism.identity
-    _ = (normalizedForward, normalizedBackward)
+    _ = normalizedBackward
+}
 
+func proveOwnership() {
     let linear = Optic<Scoped, Linear, Linear, Scoped>.Adapter(
         forward: { Linear(value: $0.value) },
         backward: { Linear(value: $0.value) }

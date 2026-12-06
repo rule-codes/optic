@@ -5,10 +5,12 @@ public enum Family<
     Target: ~Copyable & ~Escapable,
     Focus: ~Copyable & ~Escapable,
     Replacement: ~Copyable & ~Escapable
-> {}
+> {
+    public enum Relaxed {}
+}
 
-extension Family where Focus: Escapable {
-    public struct TargetRelaxedPrism {
+extension Family.Relaxed where Focus: Escapable {
+    public struct Whole {
         public let match: (consuming Source) -> Either<Target, Focus>
         public let embed: (consuming Replacement) -> Target
 
@@ -22,8 +24,8 @@ extension Family where Focus: Escapable {
     }
 }
 
-extension Family where Target: Escapable {
-    public struct FocusRelaxedPrism {
+extension Family.Relaxed where Target: Escapable {
+    public struct Part {
         public let match: (consuming Source) -> Either<Target, Focus>
         public let embed: (consuming Replacement) -> Target
 

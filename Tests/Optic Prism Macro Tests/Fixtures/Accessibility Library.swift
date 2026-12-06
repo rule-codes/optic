@@ -7,19 +7,22 @@ public enum Node<Value> {
     case empty
 }
 
-@Prisms
-public enum PlainNode {
-    case leaf(Int)
-    case empty
+public enum Plain {
+    @Prisms
+    public enum Node {
+        case leaf(Int)
+        case empty
+    }
 }
 
 public struct Token: ~Copyable {
-    public let value: Int
-    public init(_ value: Int) { self.value = value }
+    public init() {}
 }
 
-@Prisms
-public enum LinearNode: ~Copyable {
-    case leaf(Token)
-    case empty
+public enum Linear {
+    @Prisms
+    public enum Node: ~Copyable {
+        case leaf(Token)
+        case empty
+    }
 }

@@ -25,7 +25,10 @@ where
 }
 
 extension Optic.Setter
-where Replacement: Escapable {
+where
+    Source: ~Copyable & ~Escapable,
+    Target: ~Copyable
+{
     public static func composing<
         NextFocus: Copyable & Escapable,
         NextReplacement: Copyable & Escapable

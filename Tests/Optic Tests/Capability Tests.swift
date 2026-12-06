@@ -19,10 +19,9 @@ private struct ScopedReplacement: ~Copyable, ~Escapable {
     let value: Int
 }
 
-@Suite
-private struct `Optic capabilities preserve input ownership and result lifetimes` {
+extension `Optic Tests`.Unit {
     @Test
-    func `adapter consumes noncopyable nonescapable input sorts`() {
+    fileprivate func `adapter consumes noncopyable nonescapable input sorts`() {
         let adapter = Optic<
             ScopedValue,
             LinearResult,
@@ -38,7 +37,7 @@ private struct `Optic capabilities preserve input ownership and result lifetimes
     }
 
     @Test
-    func `isomorphism consumes noncopyable nonescapable input sorts`() {
+    fileprivate func `isomorphism consumes noncopyable nonescapable input sorts`() {
         let isomorphism = Optic<
             ScopedValue,
             LinearResult,
@@ -54,7 +53,7 @@ private struct `Optic capabilities preserve input ownership and result lifetimes
     }
 
     @Test
-    func `lens consumes noncopyable nonescapable input sorts`() {
+    fileprivate func `lens consumes noncopyable nonescapable input sorts`() {
         let lens = Optic<
             ScopedValue,
             LinearResult,
@@ -78,7 +77,7 @@ private struct `Optic capabilities preserve input ownership and result lifetimes
     }
 
     @Test
-    func `traversal consumes a noncopyable nonescapable source`() {
+    fileprivate func `traversal consumes a noncopyable nonescapable source`() {
         let traversal = Optic<ScopedValue, LinearResult, Int, String>.Traversal(
             decompose: { source in
                 .init(
@@ -95,7 +94,7 @@ private struct `Optic capabilities preserve input ownership and result lifetimes
     }
 
     @Test
-    func `affine traversal preserves noncopyable result sorts`() {
+    fileprivate func `affine traversal preserves noncopyable result sorts`() {
         let traversal = Optic<
             ScopedChoice,
             LinearResult,
@@ -128,7 +127,7 @@ private struct `Optic capabilities preserve input ownership and result lifetimes
     }
 
     @Test
-    func `affine representation admits a nonescapable replacement`() {
+    fileprivate func `affine representation admits a nonescapable replacement`() {
         let traversal = Optic<
             ScopedChoice,
             LinearResult,
@@ -153,4 +152,10 @@ private struct `Optic capabilities preserve input ownership and result lifetimes
 
         _ = traversal
     }
+}
+
+@Suite
+struct `Optic Tests` {
+    @Suite struct Unit {}
+    @Suite struct Integration {}
 }
