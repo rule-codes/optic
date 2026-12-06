@@ -359,7 +359,7 @@
         case count(Int)
     }
 
-    private nonisolated func nameOutsideTheActor(_ choice: MainActorChoice) -> String? {
+    nonisolated private func nameOutsideTheActor(_ choice: MainActorChoice) -> String? {
         MainActorChoice.prisms.name.extract(choice)
     }
 

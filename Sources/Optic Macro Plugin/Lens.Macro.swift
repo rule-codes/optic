@@ -17,7 +17,7 @@
             guard let declaration = declaration.as(StructDeclSyntax.self) else {
                 throw MacroExpansionErrorMessage("@Lenses applies to a struct declaration only.")
             }
-            let analysis = Algebra.Shape.Syntax.Properties.init(declaration, memberwise: .required)
+            let analysis = Algebra.Shape.Syntax.Properties(declaration, memberwise: .required)
             if let diagnostic = analysis.diagnostics.first {
                 throw MacroExpansionErrorMessage("@Lenses " + diagnostic + ".")
             }

@@ -9,7 +9,7 @@
 
     extension Isomorphism.Derivation {
         static func expansion(of structure: StructDeclSyntax) -> [DeclSyntax] {
-            expansion(Algebra.Shape.Syntax.Properties.init(structure, memberwise: .required))
+            expansion(Algebra.Shape.Syntax.Properties(structure, memberwise: .required))
         }
 
         static func expansion(_ analysis: Algebra.Shape.Syntax.Properties) -> [DeclSyntax] {

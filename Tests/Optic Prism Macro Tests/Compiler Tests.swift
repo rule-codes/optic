@@ -16,20 +16,21 @@
                 try files.createDirectory(at: scratch, withIntermediateDirectories: true)
                 defer { try? files.removeItem(at: scratch) }
 
-                let arguments = [
-                    "-swift-version", "6",
-                    "-strict-memory-safety",
-                    "-enable-upcoming-feature", "ExistentialAny",
-                    "-enable-upcoming-feature", "InternalImportsByDefault",
-                    "-enable-upcoming-feature", "MemberImportVisibility",
-                    "-warnings-as-errors",
-                    "-enable-upcoming-feature", "NonisolatedNonsendingByDefault",
-                    "-enable-upcoming-feature", "InferIsolatedConformances",
-                    "-enable-experimental-feature", "Lifetimes",
-                    "-enable-experimental-feature", "MoveOnlyTuples",
-                    "-module-cache-path", scratch.appendingPathComponent("ModuleCache").path,
-                    "-I", scratch.path,
-                ] + products.search + (try products.plugins(["Optic Macro Plugin"]))
+                let arguments =
+                    [
+                        "-swift-version", "6",
+                        "-strict-memory-safety",
+                        "-enable-upcoming-feature", "ExistentialAny",
+                        "-enable-upcoming-feature", "InternalImportsByDefault",
+                        "-enable-upcoming-feature", "MemberImportVisibility",
+                        "-warnings-as-errors",
+                        "-enable-upcoming-feature", "NonisolatedNonsendingByDefault",
+                        "-enable-upcoming-feature", "InferIsolatedConformances",
+                        "-enable-experimental-feature", "Lifetimes",
+                        "-enable-experimental-feature", "MoveOnlyTuples",
+                        "-module-cache-path", scratch.appendingPathComponent("ModuleCache").path,
+                        "-I", scratch.path,
+                    ] + products.search + (try products.plugins(["Optic Macro Plugin"]))
                 let library = try Compiler.run(
                     arguments + [
                         "-emit-module", "-parse-as-library",

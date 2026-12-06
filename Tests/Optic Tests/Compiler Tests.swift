@@ -34,12 +34,13 @@
                 .appendingPathComponent("swift-optic-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
             defer { try? FileManager.default.removeItem(at: scratch) }
-            let arguments = [
-                "-swift-version", "6",
-                "-strict-memory-safety",
-                "-enable-experimental-feature", "Lifetimes",
-                "-enable-experimental-feature", "MoveOnlyTuples",
-            ] + products.search
+            let arguments =
+                [
+                    "-swift-version", "6",
+                    "-strict-memory-safety",
+                    "-enable-experimental-feature", "Lifetimes",
+                    "-enable-experimental-feature", "MoveOnlyTuples",
+                ] + products.search
 
             let library = try Compiler.run(
                 [

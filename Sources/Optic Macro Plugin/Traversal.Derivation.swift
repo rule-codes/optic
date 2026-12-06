@@ -9,7 +9,7 @@
 
     extension Traversal.Derivation {
         static func expansion(of structure: StructDeclSyntax) -> [DeclSyntax] {
-            let analysis = Algebra.Shape.Syntax.Properties.init(structure, memberwise: .required)
+            let analysis = Algebra.Shape.Syntax.Properties(structure, memberwise: .required)
             guard analysis.diagnostics.isEmpty else {
                 return [DeclSyntax(stringLiteral: "#error(\"@Traversals " + analysis.diagnostics.joined(separator: "; ") + "\")")]
             }
