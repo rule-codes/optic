@@ -1,7 +1,5 @@
 import Either
 
-/// The prisms of a `RawRepresentable` type, reached as `Represented.prisms`: `rawValue` matches every raw value that
-/// has a value of `Represented`.
 public struct __OpticRawValuePrisms<Represented: Swift::RawRepresentable>: Swift::Sendable {
     public init() {}
 }
@@ -13,7 +11,6 @@ where
 {
     public static var prisms: __OpticRawValuePrisms<Self> { .init() }
 
-    /// The raw value of `represented`: the embedding of the `rawValue` prism.
     fileprivate static func raw(_ represented: Self) -> RawValue {
         represented.rawValue
     }

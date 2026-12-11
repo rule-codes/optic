@@ -1,6 +1,5 @@
 import Either
 
-/// The prisms of `Result`, reached as `Result<Success, Failure>.prisms`: one for each of its two cases.
 public struct __OpticResultPrisms<Success: Copyable & Escapable, Failure: Swift::Error>: Swift::Sendable {
     public init() {}
 }

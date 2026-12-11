@@ -20,7 +20,6 @@
     }
 
     extension Optic.Isomorphism where Source == Target, Focus == Replacement {
-        /// The product associativity isomorphism `(A × B) × C ≅ A × (B × C)`.
         public static func associativity<A, B, C>() -> Self
         where Source == Pair<Pair<A, B>, C>, Focus == Pair<A, Pair<B, C>> {
             .init(
@@ -29,7 +28,6 @@
             )
         }
 
-        /// The sum associativity isomorphism `(A + B) + C ≅ A + (B + C)`.
         public static func associativity<A, B, C>() -> Self
         where Source == Either<Either<A, B>, C>, Focus == Either<A, Either<B, C>> {
             .init(
@@ -50,27 +48,22 @@
             )
         }
 
-        /// The left unit isomorphism `1 × A ≅ A`.
         public static func unit() -> Self where Source == Pair<Void, Focus> {
             .init(forward: { $0.second }, backward: { Pair((), $0) })
         }
 
-        /// The right unit isomorphism `A × 1 ≅ A`.
         public static func unit() -> Self where Source == Pair<Focus, Void> {
             .init(forward: { $0.first }, backward: { Pair($0, ()) })
         }
 
-        /// The left zero isomorphism `0 + A ≅ A`.
         public static func zero() -> Self where Source == Either<Never, Focus> {
             .init(forward: { $0.value }, backward: { .right($0) })
         }
 
-        /// The right zero isomorphism `A + 0 ≅ A`.
         public static func zero() -> Self where Source == Either<Focus, Never> {
             .init(forward: { $0.value }, backward: { .left($0) })
         }
 
-        /// The distributivity isomorphism `A × (B + C) ≅ (A × B) + (A × C)`.
         public static func distributivity<A, B, C>() -> Self
         where Source == Pair<A, Either<B, C>>, Focus == Either<Pair<A, B>, Pair<A, C>> {
             .init(

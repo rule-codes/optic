@@ -5,7 +5,6 @@ where
     Focus: Copyable & Escapable,
     Replacement == Focus
 {
-    /// A prism whose `embed` and `extract` are `@Sendable`, so that it can cross isolation boundaries.
     public struct Sendable: Swift::Sendable {
         public let embed: @Sendable (Focus) -> Source
         public let extract: @Sendable (Source) -> Focus?

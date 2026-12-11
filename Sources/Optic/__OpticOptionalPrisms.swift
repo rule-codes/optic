@@ -1,7 +1,5 @@
 import Either
 
-/// The prisms of `Optional`, reached as `Optional<Wrapped>.prisms`: its two cases, and through dynamic member lookup
-/// the prisms of `Wrapped` lifted into the optional.
 @dynamicMemberLookup
 public struct __OpticOptionalPrisms<Wrapped: Copyable & Escapable>: Swift::Sendable {
     public init() {}

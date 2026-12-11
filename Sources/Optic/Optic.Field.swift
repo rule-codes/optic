@@ -5,16 +5,6 @@ where
     Focus == Replacement,
     Focus: Copyable & Escapable
 {
-    /// A stored part of a value: it is read, changed in place, and told apart from another.
-    ///
-    /// An `Optic.Lens` replaces a part by rebuilding the whole from a copy. A field changes the
-    /// part where it is stored, so nothing else in the whole is copied, and it carries an
-    /// ``Identity`` so that two fields can be compared without comparing closures. Its
-    /// ``lens`` is the same part as an `Optic.Lens`.
-    ///
-    /// The laws are the lens laws, stated for `modify`: reading after a change gives the changed
-    /// part, a change that does nothing leaves the whole as it was, and of two changes the last
-    /// one wins.
     public struct Field {
         public let identity: __OpticFieldIdentity
         public let get: (Source) -> Focus
@@ -39,7 +29,6 @@ extension Optic.Field {
         modify(&source) { $0 = replacement }
     }
 
-    /// The same part as a lens: `set` copies the whole, changes the part in the copy and returns it.
     public var lens: Optic<Source, Source, Focus, Focus>.Lens {
         .init(
             get: get,
@@ -51,8 +40,6 @@ extension Optic.Field {
         )
     }
 
-    /// The part of this field's part that `next` focuses. Its identity is this field's positions
-    /// followed by `next`'s.
     public func appending<Part: Copyable & Escapable>(
         _ next: Optic<Focus, Focus, Part, Part>.Field
     ) -> Optic<Source, Source, Part, Part>.Field {

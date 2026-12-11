@@ -1,4 +1,3 @@
-/// The isomorphisms of `String`, reached as `String.isomorphisms`.
 public struct __OpticStringIsomorphisms: Swift::Sendable {
     public init() {}
 }

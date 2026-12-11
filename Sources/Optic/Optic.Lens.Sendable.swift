@@ -5,7 +5,6 @@ where
     Focus: Copyable & Escapable,
     Replacement: Copyable & Escapable
 {
-    /// A lens whose `get` and `set` are `@Sendable`, so that it can cross isolation boundaries.
     public struct Sendable: Swift::Sendable {
         public let get: @Sendable (Source) -> Focus
         public let set: @Sendable (Source, Replacement) -> Target

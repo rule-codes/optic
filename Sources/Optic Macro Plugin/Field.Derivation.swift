@@ -18,11 +18,6 @@
             return declaration.as(ExtensionDeclSyntax.self).map { [$0] } ?? []
         }
 
-        /// One field per stored instance `var`, in declaration order. A `let`, a computed property and
-        /// a static property are not stored parts that can be changed in place, so they get no field,
-        /// but a `let` still counts for the positions of the properties after it. So does a property
-        /// with an attribute: a property wrapper or an attached macro may make it read-only, which
-        /// this derivation cannot see, so it gets no field and keeps its position.
         static func expansion(of structure: StructDeclSyntax) -> [DeclSyntax] {
             let whole = structure.name.text
             let access =
@@ -77,9 +72,6 @@
             ]
         }
 
-        /// The global actor the struct is isolated to, as written: an attribute whose name ends in
-        /// `Actor`, such as `@MainActor`. A nested type does not take its enclosing type's isolation,
-        /// so the namespace, its accessor and the conformance are given the same one.
         private static func isolation(of structure: StructDeclSyntax) -> Swift::String? {
             structure.attributes
                 .compactMap { $0.as(AttributeSyntax.self)?.attributeName.trimmedDescription }
