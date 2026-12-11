@@ -207,7 +207,9 @@ let package = Package(
             name: "Optic Traversal Macro Tests",
             dependencies: [
                 .target(name: "Optic Traversal Macro"),
+                .target(name: "Optic Macro Plugin"),
                 .target(name: "Optic"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
             ]
         ),
     ],

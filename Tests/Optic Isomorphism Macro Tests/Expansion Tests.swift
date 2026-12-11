@@ -1,4 +1,5 @@
 #if Macro
+    import SwiftSyntax
     import SwiftSyntaxBuilder
     import SwiftSyntaxMacroExpansion
     import SwiftSyntaxMacrosGenericTestSupport
@@ -103,5 +104,20 @@
                 Issue.record(Comment(rawValue: failure.message))
             }
         )
+    }
+
+    private func typeChanging(_ source: DeclSyntax) -> Bool {
+        Optic_Macro_Plugin::Isomorphism.Derivation.expansion(of: source.cast(StructDeclSyntax.self))
+            .map(\.description)
+            .joined()
+            .contains("to _:")
+    }
+
+    @Test
+    func `a type-changing isomorphism needs an unconstrained parameter that one property has exactly`() {
+        #expect(typeChanging("struct Box<Value> { var value: Value; var label: String }"))
+        #expect(!typeChanging("struct Box<Value: Sendable> { var value: Value }"))
+        #expect(!typeChanging("struct Box<Value> { var values: [Value] }"))
+        #expect(!typeChanging("struct Box<Value> { var value: Value; var backup: [Value] }"))
     }
 #endif

@@ -78,6 +78,25 @@
         let targets: [Either<Int, Either<String, Bool>>] = [.left(1), .right(.left("x")), .right(.right(true))]
         for value in targets { #expect(iso.forward(iso.backward(value)) == value) }
     }
+    @Test func `transporting gives a lawful monoid only through a lawful isomorphism`() {
+        let addition = Algebra.Monoid<Int>(identity: 0, combining: +)
+        let samples = [-3, 0, 4]
+        let lawful = Optic<Int, Int, Int, Int>.Isomorphism(forward: { -$0 }, backward: { -$0 }).transporting(addition)
+        let unlawful = Optic<Int, Int, Int, Int>.Isomorphism(forward: { $0 }, backward: { max($0, 0) }).transporting(addition)
+        let triples = samples.flatMap { a in samples.flatMap { b in samples.map { c in (a, b, c) } } }
+
+        #expect(Algebra.Law.Equation.check("left identity", over: samples, lhs: { lawful.combining(lawful.identity, $0) }, rhs: { $0 }) == nil)
+        #expect(Algebra.Law.Equation.check("right identity", over: samples, lhs: { lawful.combining($0, lawful.identity) }, rhs: { $0 }) == nil)
+        #expect(
+            Algebra.Law.Equation.check(
+                "associativity",
+                over: triples,
+                lhs: { lawful.combining(lawful.combining($0.0, $0.1), $0.2) },
+                rhs: { lawful.combining($0.0, lawful.combining($0.1, $0.2)) }
+            ) == nil
+        )
+        #expect(Algebra.Law.Equation.check("right identity", over: samples, lhs: { unlawful.combining($0, unlawful.identity) }, rhs: { $0 }) != nil)
+    }
     @Test func `traversal identity composition and reconstruction arity`() {
         let traversal = Optic<[Int], [Int], Int, Int>.Traversal.each
         let samples = [[], [1], [1, 2, 3]]

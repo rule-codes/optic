@@ -182,4 +182,16 @@
         #expect(Mixed.__fieldName(of: \Mixed.value) == "value")
         #expect(Mixed.__fieldName(of: \Mixed.doubled) == nil)
     }
+
+    @Fields
+    private struct Deferred {
+        var before = 0
+        lazy var cached = 1
+        var after = 0
+    }
+
+    @Test
+    func `a lazy property takes no position`() {
+        #expect(Deferred.fields.after.identity.positions == [1])
+    }
 #endif

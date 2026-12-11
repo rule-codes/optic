@@ -162,6 +162,40 @@ extension `Adapter Tests`.Unit {
     }
 
     @Test
+    fileprivate func `a composition stops at the first failure`() {
+        var reached: [String] = []
+        let first = Optic<Int, Int, Int, Int>.Adapter<FirstFailure, FirstFailure>(
+            forward: { _ throws(FirstFailure) in
+                reached.append("first forward")
+                throw .forward
+            },
+            backward: { value throws(FirstFailure) in
+                reached.append("first backward")
+                return value
+            }
+        )
+        let second = Optic<Int, Int, Int, Int>.Adapter<SecondFailure, SecondFailure>(
+            forward: { value throws(SecondFailure) in
+                reached.append("second forward")
+                return value
+            },
+            backward: { _ throws(SecondFailure) in
+                reached.append("second backward")
+                throw .backward
+            }
+        )
+        let adapter = first >>> second
+        let partial = Optic<Int, Int, Int, Int>.Isomorphism.Partial(forward: first.forward, backward: first.backward)
+            .appending(Optic<Int, Int, Int, Int>.Isomorphism.Partial(forward: second.forward, backward: second.backward))
+
+        #expect(throws: Either<FirstFailure, SecondFailure>.left(.forward)) { try adapter.forward(1) }
+        #expect(throws: Either<FirstFailure, SecondFailure>.right(.backward)) { try adapter.backward(1) }
+        #expect(throws: Either<FirstFailure, SecondFailure>.left(.forward)) { try partial.forward(1) }
+        #expect(throws: Either<FirstFailure, SecondFailure>.right(.backward)) { try partial.backward(1) }
+        #expect(reached == Array(repeating: ["first forward", "second backward"], count: 2).flatMap { $0 })
+    }
+
+    @Test
     fileprivate func `Isomorphism weakens and composes without adding failures`() throws {
         let isomorphism = Optic<Int, Int, String, String>.Isomorphism(
             forward: String.init,

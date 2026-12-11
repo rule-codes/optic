@@ -133,6 +133,17 @@ extension `Fold Tests`.Unit {
     }
 
     @Test
+    fileprivate func `extract keeps the last focus visited`() {
+        let every = Optic<[Int], [Int], Int, Int>.Fold { source, visit in
+            for element in source { visit(element) }
+            return !source.isEmpty
+        }
+
+        #expect(every.extract([1, 2, 3]) == 3)
+        #expect(every.extract([]) == nil)
+    }
+
+    @Test
     fileprivate func `a nonescapable focus is lent to the visitor`() {
         let fold = Optic<Int, Int, ScopedToken, ScopedToken>.Fold { source, visit in
             visit(ScopedToken(value: source))

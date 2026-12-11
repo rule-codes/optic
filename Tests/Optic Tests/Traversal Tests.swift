@@ -42,4 +42,15 @@ extension `Traversal Tests`.Unit {
         let source = Inventory<Int>(values: [], label: "empty")
         #expect(traversal.map(source) { "\($0)" } == Inventory(values: [], label: "empty"))
     }
+
+    @Test
+    fileprivate func `a traversal whose modify skips a focus stops the program`() async {
+        await #expect(processExitsWith: .failure) {
+            let skipping = Optic<[Int], [Int], Int, Int>.Traversal(
+                get: { $0 },
+                modify: { source, _ in source }
+            )
+            _ = skipping.map([1, 2]) { $0 + 1 }
+        }
+    }
 }

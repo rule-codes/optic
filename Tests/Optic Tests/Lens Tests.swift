@@ -60,4 +60,13 @@ extension `Lens Tests`.Unit {
         #expect(lens.get(source) == 42)
         #expect(lens.set(source, "forty-two") == Box(value: "forty-two"))
     }
+
+    @Test
+    fileprivate func `an initializer accepts closures that break the optic laws`() {
+        let unlawful = Optic<Patron, Patron, String, String>.Lens(
+            decompose: { whole in (focus: whole.name, reconstruct: { _ in whole }) }
+        )
+        let person = Patron(name: "Blob", age: 1)
+        #expect(unlawful.get(unlawful.set(person, "Blob Jr.")) != "Blob Jr.")
+    }
 }

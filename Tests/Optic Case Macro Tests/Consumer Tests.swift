@@ -83,4 +83,28 @@
         #expect(!Conditional.folds.always.matches(.present("c")))
         #expect(Conditional.cases.present.matches(.present("d")))
     }
+
+    @Prisms
+    @Folds
+    @Cases
+    private enum Shaped {
+        case empty
+        case labeled(code: Int, note: String)
+    }
+
+    @Test
+    func `a case without a payload focuses Void and a payload of several values keeps its labels`() {
+        let empty: Optic<Shaped, Shaped, Void, Void>.Case = Shaped.cases.empty
+        let labeled: Optic<Shaped, Shaped, (code: Int, note: String), (code: Int, note: String)>.Case = Shaped.cases.labeled
+
+        #expect(empty.matches(empty.embed(())))
+        switch labeled.match(.labeled(code: 7, note: "seven")) {
+        case .right(let payload):
+            #expect(payload.code == 7)
+            #expect(payload.note == "seven")
+
+        case .left:
+            Issue.record("Expected the labeled case to match")
+        }
+    }
 #endif
