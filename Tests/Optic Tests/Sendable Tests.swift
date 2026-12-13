@@ -1,8 +1,7 @@
 import Optic
 import Testing
 
-@Suite
-struct `Sendable optics compose` {
+extension `Sendable Tests`.Integration {
     struct Token: ~Copyable {
         var value: Int
     }
@@ -60,12 +59,33 @@ struct `Sendable optics compose` {
         }
     }
 
-    static let branch = Optic<Root, Root, Branch, Branch>.Lens.Sendable(\.branch)
-    static let leaf = Optic<Branch, Branch, Leaf, Leaf>.Lens.Sendable(\.leaf)
-    static let count = Optic<Leaf, Leaf, Int, Int>.Lens.Sendable(\.count)
+    static let branch = Optic<Root, Root, Branch, Branch>.Lens.Sendable(
+        get: { $0.branch },
+        set: { root, branch in
+            var root = root
+            root.branch = branch
+            return root
+        }
+    )
+    static let leaf = Optic<Branch, Branch, Leaf, Leaf>.Lens.Sendable(
+        get: { $0.leaf },
+        set: { branch, leaf in
+            var branch = branch
+            branch.leaf = leaf
+            return branch
+        }
+    )
+    static let count = Optic<Leaf, Leaf, Int, Int>.Lens.Sendable(
+        get: { $0.count },
+        set: { leaf, count in
+            var leaf = leaf
+            leaf.count = count
+            return leaf
+        }
+    )
 }
 
-extension `Sendable optics compose` {
+extension `Sendable Tests`.Integration {
     @Test
     func `A composed prism embeds through both and extracts what it embedded, for values that cannot be copied`() {
         let prism = Self.inner.appending(Self.token)
@@ -147,4 +167,9 @@ extension `Sendable optics compose` {
         #expect(left.get(root) == Self.branch.get(root))
         #expect(right.set(root, Branch(leaf: Leaf(count: 2))) == Self.branch.set(root, Branch(leaf: Leaf(count: 2))))
     }
+}
+
+@Suite
+struct `Sendable Tests` {
+    @Suite struct Integration {}
 }

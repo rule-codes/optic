@@ -49,22 +49,3 @@ where
         .init(get: { $0 }, set: { _, replacement in replacement })
     }
 }
-
-extension Optic.Lens.Sendable
-where
-    Source: Copyable & Escapable,
-    Target == Source,
-    Focus: Copyable & Escapable,
-    Replacement == Focus
-{
-    public init(_ keyPath: any WritableKeyPath<Source, Focus> & Swift::Sendable) {
-        self.init(
-            get: { $0[keyPath: keyPath] },
-            set: { source, replacement in
-                var source = source
-                source[keyPath: keyPath] = replacement
-                return source
-            }
-        )
-    }
-}
