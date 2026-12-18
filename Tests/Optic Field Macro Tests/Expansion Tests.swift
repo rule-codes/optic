@@ -94,4 +94,121 @@
             }
         )
     }
+    @Test
+    func `field derivation gives members inside #if a separate position space`() {
+        assertMacroExpansion(
+            """
+            @Fields
+            struct Mixed {
+                var first: Int
+                #if os(macOS)
+                var mac: Int
+                var also: Int
+                #else
+                var other: Int
+                #endif
+                var last: Int
+            }
+            """,
+            expandedSource: """
+                struct Mixed {
+                    var first: Int
+                    #if os(macOS)
+                    var mac: Int
+                    var also: Int
+                    #else
+                    var other: Int
+                    #endif
+                    var last: Int
+
+                    struct Fields {
+                        let first = Optic.Field(identity: .init(positions: [0]), get: { (whole: Mixed) in
+                                whole.first
+                            }, modify: { (whole: inout Mixed, transform) in
+                                transform(&whole.first)
+                            })
+                        #if os(macOS)
+                        let mac = Optic.Field(identity: .init(positions: [-1, 0]), get: { (whole: Mixed) in
+                                whole.mac
+                            }, modify: { (whole: inout Mixed, transform) in
+                                transform(&whole.mac)
+                            })
+                        let also = Optic.Field(identity: .init(positions: [-1, 1]), get: { (whole: Mixed) in
+                                whole.also
+                            }, modify: { (whole: inout Mixed, transform) in
+                                transform(&whole.also)
+                            })
+                        #else
+                        let other = Optic.Field(identity: .init(positions: [-2, 0]), get: { (whole: Mixed) in
+                                whole.other
+                            }, modify: { (whole: inout Mixed, transform) in
+                                transform(&whole.other)
+                            })
+                        #endif
+                        let last = Optic.Field(identity: .init(positions: [1]), get: { (whole: Mixed) in
+                                whole.last
+                            }, modify: { (whole: inout Mixed, transform) in
+                                transform(&whole.last)
+                            })
+                    }
+
+                    static var fields: Fields {
+                        Fields()
+                    }
+
+                    #if !hasFeature(Embedded)
+                    static func __fieldIdentity(of keyPath: Swift::AnyKeyPath) -> __OpticFieldIdentity? {
+                        if keyPath == \\Mixed.first as Swift::AnyKeyPath {
+                            return .init(positions: [0])
+                        }
+                        #if os(macOS)
+                        if keyPath == \\Mixed.mac as Swift::AnyKeyPath {
+                            return .init(positions: [-1, 0])
+                        }
+                        if keyPath == \\Mixed.also as Swift::AnyKeyPath {
+                            return .init(positions: [-1, 1])
+                        }
+                        #else
+                        if keyPath == \\Mixed.other as Swift::AnyKeyPath {
+                            return .init(positions: [-2, 0])
+                        }
+                        #endif
+                        if keyPath == \\Mixed.last as Swift::AnyKeyPath {
+                            return .init(positions: [1])
+                        }
+                        return nil
+                    }
+                    static func __fieldName(of keyPath: Swift::AnyKeyPath) -> Swift::String? {
+                        if keyPath == \\Mixed.first as Swift::AnyKeyPath {
+                            return "first"
+                        }
+                        #if os(macOS)
+                        if keyPath == \\Mixed.mac as Swift::AnyKeyPath {
+                            return "mac"
+                        }
+                        if keyPath == \\Mixed.also as Swift::AnyKeyPath {
+                            return "also"
+                        }
+                        #else
+                        if keyPath == \\Mixed.other as Swift::AnyKeyPath {
+                            return "other"
+                        }
+                        #endif
+                        if keyPath == \\Mixed.last as Swift::AnyKeyPath {
+                            return "last"
+                        }
+                        return nil
+                    }
+                    #endif
+                }
+
+                extension Mixed: __OpticFieldAccessible {
+                }
+                """,
+            macroSpecs: fieldMacros,
+            failureHandler: { failure in
+                Issue.record(Comment(rawValue: failure.message))
+            }
+        )
+    }
 #endif

@@ -24,28 +24,11 @@
                 structure.modifiers
                 .first(where: { ["public", "package"].contains($0.name.text) })
                 .map { "\($0.name.text) " } ?? ""
-            var position = 0
-            var members: [Swift::String] = []
-            var identities: [Swift::String] = []
-            var names: [Swift::String] = []
-            for member in structure.memberBlock.members {
-                guard let variable = member.decl.as(VariableDeclSyntax.self), stored(variable) else { continue }
-                for binding in variable.bindings {
-                    guard let name = binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text else { continue }
-                    defer { position += 1 }
-                    guard variable.bindingSpecifier.tokenKind == .keyword(.var), variable.attributes.isEmpty
-                    else { continue }
-                    identities.append(
-                        "if keyPath == \\\(whole).\(name) as Swift::AnyKeyPath { return .init(positions: [\(position)]) }"
-                    )
-                    names.append("if keyPath == \\\(whole).\(name) as Swift::AnyKeyPath { return \"\(name)\" }")
-                    members.append(
-                        "\(access)let \(name) = Optic.Field(identity: .init(positions: [\(position)]), "
-                            + "get: { (whole: \(whole)) in whole.\(name) }, "
-                            + "modify: { (whole: inout \(whole), transform) in transform(&whole.\(name)) })"
-                    )
-                }
-            }
+            var scan = Field.Scan(whole: whole, access: access)
+            scan.visit(structure.memberBlock.members, clause: nil)
+            let members = scan.members
+            let identities = scan.identities
+            let names = scan.names
             let initializer = access.isEmpty ? "" : "\n\(access)init() {}"
             let isolated = isolation(of: structure).map { "\($0) " } ?? ""
             return [
@@ -79,7 +62,7 @@
                 .map { "@\($0)" }
         }
 
-        private static func stored(_ variable: VariableDeclSyntax) -> Swift::Bool {
+        static func stored(_ variable: VariableDeclSyntax) -> Swift::Bool {
             guard !variable.modifiers.contains(where: { ["static", "class", "lazy"].contains($0.name.text) })
             else { return false }
             return variable.bindings.allSatisfy { binding in
