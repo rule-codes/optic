@@ -1,7 +1,7 @@
 #if Macro
     import SwiftSyntax
     import SwiftSyntaxBuilder
-    import Algebra_Shape_Macro_Support
+    import Algebra_Shape_Syntax
 
     extension Isomorphism {
         enum Derivation {}
