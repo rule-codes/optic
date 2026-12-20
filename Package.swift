@@ -62,8 +62,8 @@ let package = Package(
             name: "Optic Algebra Integration",
             dependencies: [
                 .target(name: "Optic"),
-                .product(name: "Algebra", package: "algebra"),
-                .product(name: "Bifunctor", package: "bifunctor"),
+                .product(name: "Algebra", package: "algebra", condition: .when(traits: ["Bifunctor"])),
+                .product(name: "Bifunctor", package: "bifunctor", condition: .when(traits: ["Bifunctor"])),
             ]
         ),
         .testTarget(
@@ -79,13 +79,13 @@ let package = Package(
         .macro(
             name: "Optic Macro Plugin",
             dependencies: [
-                .product(name: "Coproduct Syntax", package: "coproduct"),
-                .product(name: "Algebra Shape Syntax", package: "algebra"),
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftDiagnostics", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+                .product(name: "Coproduct Syntax", package: "coproduct", condition: .when(traits: ["Macro"])),
+                .product(name: "Algebra Shape Syntax", package: "algebra", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftCompilerPlugin", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftDiagnostics", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Macro"])),
             ]
         ),
         .target(
@@ -179,7 +179,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Optic Macro Plugin"),
                 .target(name: "Optic"),
-                .product(name: "Either", package: "either"),
+                .product(name: "Either", package: "either", condition: .when(traits: ["Macro"])),
             ]
         ),
         .testTarget(
