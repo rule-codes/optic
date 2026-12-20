@@ -23,6 +23,11 @@
                 structure.genericParameterClause?.parameters.count == 1 && structure.genericWhereClause == nil
                     && (generic?.inheritedType == nil || generic?.inheritedType?.trimmedDescription == "Sendable") ? generic?.name.text : nil
             let constraint = generic?.inheritedType?.trimmedDescription == "Sendable" ? ": Sendable" : ""
+            let mentioning = Set(
+                analysis.fields.filter { field in
+                    parameter.map { name in field.type.tokens(viewMode: .sourceAccurate).contains { $0.text == name } } ?? false
+                }.map(\.name)
+            )
             let members = analysis.fields.compactMap { field -> String? in
                 guard let element = field.type.as(ArrayTypeSyntax.self)?.element.trimmedDescription else { return nil }
                 var member = """
@@ -31,7 +36,7 @@
                     }
                     """
                 if let parameter, element == parameter,
-                    analysis.fields.filter({ $0.name != field.name }).allSatisfy({ !$0.type.tokens(viewMode: .sourceAccurate).contains { $0.text == parameter } })
+                    mentioning.subtracting([field.name]).isEmpty
                 {
                     member += """
 
