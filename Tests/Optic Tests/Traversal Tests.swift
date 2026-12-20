@@ -43,7 +43,7 @@ extension `Traversal Tests`.Unit {
         #expect(traversal.map(source) { "\($0)" } == Inventory(values: [], label: "empty"))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     fileprivate func `a traversal whose modify skips a focus stops the program`() async {
         await #expect(processExitsWith: .failure) {
             let skipping = Optic<[Int], [Int], Int, Int>.Traversal(

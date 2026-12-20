@@ -27,7 +27,7 @@
             #expect(run.succeeded, "Fixture did not typecheck:\n\(run.output)")
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         fileprivate func `relaxing either result position loses nonescapable inputs`() throws {
             let fixtures = try #require(Bundle.module.resourceURL).appendingPathComponent("Fixtures")
             let products = try Compiler.Products(holding: "Either", above: Bundle.module)
