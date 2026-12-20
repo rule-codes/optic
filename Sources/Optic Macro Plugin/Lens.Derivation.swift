@@ -28,6 +28,7 @@
                     ? generic?.name.text : nil
                 let replacementConstraint = constraint == "Sendable" ? ": Sendable" : ""
                 let fields = analysis.fields.map { (name: $0.name, type: $0.type.trimmedDescription) }
+                let referencing = Set(fields.filter { field in parameter.map { references($0, in: field.type) } ?? false }.map(\.name))
 
                 let record = try Algebra.Shape.Syntax.Record(fields.map { .init($0.name, type: $0.type) })
                 let wholeValue = record.projecting("whole")
@@ -49,7 +50,7 @@
 
                     if let parameter,
                         selected.type == parameter || selected.type == "[\(parameter)]",
-                        fields.filter({ $0.name != selected.name }).allSatisfy({ !references(parameter, in: $0.type) })
+                        referencing.subtracting([selected.name]).isEmpty
                     {
                         let target = "\(whole)<Replacement>"
                         let replacement = selected.type == parameter ? "Replacement" : "[Replacement]"
