@@ -4,6 +4,21 @@ Use this package to read, replace, match or transform part of a value without wr
 
 Class: atom.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/optic", branch: "main")`
+- `.product(name: "Optic", package: "optic")`
+- `.product(name: "Optic Algebra Integration", package: "optic")`
+- `.product(name: "Optic Case Macro", package: "optic")`
+- `.product(name: "Optic Field Macro", package: "optic")`
+- `.product(name: "Optic Fold Macro", package: "optic")`
+- `.product(name: "Optic Isomorphism Macro", package: "optic")`
+- `.product(name: "Optic Lens Macro", package: "optic")`
+- `.product(name: "Optic Prism Macro", package: "optic")`
+- `.product(name: "Optic Traversal Macro", package: "optic")`
+
 ## Products
 
 - `Optic` (library)
