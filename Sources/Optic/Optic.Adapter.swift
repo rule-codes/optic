@@ -25,41 +25,6 @@ where
     }
 }
 
-private func composeTotal<
-    Input: ~Copyable & ~Escapable,
-    Intermediate: ~Copyable & Escapable,
-    Output: ~Copyable & Escapable
->(
-    _ first: @escaping (consuming Input) -> Intermediate,
-    then second: @escaping (consuming Intermediate) -> Output
-) -> (consuming Input) -> Output {
-    { second(first($0)) }
-}
-
-private func composeFirstFailure<
-    Input: ~Copyable & ~Escapable,
-    Intermediate: ~Copyable & Escapable,
-    Output: ~Copyable & Escapable,
-    Failure: Swift::Error
->(
-    _ first: @escaping (consuming Input) throws(Failure) -> Intermediate,
-    then second: @escaping (consuming Intermediate) -> Output
-) -> (consuming Input) throws(Failure) -> Output {
-    { second(try first($0)) }
-}
-
-private func composeSecondFailure<
-    Input: ~Copyable & ~Escapable,
-    Intermediate: ~Copyable & Escapable,
-    Output: ~Copyable & Escapable,
-    Failure: Swift::Error
->(
-    _ first: @escaping (consuming Input) -> Intermediate,
-    then second: @escaping (consuming Intermediate) throws(Failure) -> Output
-) -> (consuming Input) throws(Failure) -> Output {
-    { try second(first($0)) }
-}
-
 private func composeFailures<
     Input: ~Copyable & ~Escapable,
     Intermediate: ~Copyable & Escapable,
@@ -129,8 +94,8 @@ where
         .Adapter<Never, Never>
     where ForwardFailure == Never, BackwardFailure == Never {
         .init(
-            forward: composeTotal(forward, then: next.forward),
-            backward: composeTotal(next.backward, then: backward)
+            forward: { next.forward(forward($0)) },
+            backward: { backward(next.backward($0)) }
         )
     }
 
@@ -146,8 +111,8 @@ where
         .Adapter<Never, NextBackwardFailure>
     where ForwardFailure == Never, BackwardFailure == Never {
         .init(
-            forward: composeTotal(forward, then: next.forward),
-            backward: composeFirstFailure(next.backward, then: backward)
+            forward: { next.forward(forward($0)) },
+            backward: { input throws(NextBackwardFailure) in backward(try next.backward(input)) }
         )
     }
 
@@ -162,8 +127,8 @@ where
         .Adapter<Never, BackwardFailure>
     where ForwardFailure == Never {
         .init(
-            forward: composeTotal(forward, then: next.forward),
-            backward: composeSecondFailure(next.backward, then: backward)
+            forward: { next.forward(forward($0)) },
+            backward: { input throws(BackwardFailure) in try backward(next.backward(input)) }
         )
     }
 
@@ -179,7 +144,7 @@ where
         .Adapter<Never, Either<BackwardFailure, NextBackwardFailure>>
     where ForwardFailure == Never {
         .init(
-            forward: composeTotal(forward, then: next.forward),
+            forward: { next.forward(forward($0)) },
             backward: composeBackwardFailures(backward, after: next.backward)
         )
     }
@@ -196,8 +161,8 @@ where
         .Adapter<NextForwardFailure, Never>
     where ForwardFailure == Never, BackwardFailure == Never {
         .init(
-            forward: composeSecondFailure(forward, then: next.forward),
-            backward: composeTotal(next.backward, then: backward)
+            forward: { input throws(NextForwardFailure) in try next.forward(forward(input)) },
+            backward: { backward(next.backward($0)) }
         )
     }
 
@@ -214,8 +179,8 @@ where
         .Adapter<NextForwardFailure, NextBackwardFailure>
     where ForwardFailure == Never, BackwardFailure == Never {
         .init(
-            forward: composeSecondFailure(forward, then: next.forward),
-            backward: composeFirstFailure(next.backward, then: backward)
+            forward: { input throws(NextForwardFailure) in try next.forward(forward(input)) },
+            backward: { input throws(NextBackwardFailure) in backward(try next.backward(input)) }
         )
     }
 
@@ -231,8 +196,8 @@ where
         .Adapter<NextForwardFailure, BackwardFailure>
     where ForwardFailure == Never {
         .init(
-            forward: composeSecondFailure(forward, then: next.forward),
-            backward: composeSecondFailure(next.backward, then: backward)
+            forward: { input throws(NextForwardFailure) in try next.forward(forward(input)) },
+            backward: { input throws(BackwardFailure) in try backward(next.backward(input)) }
         )
     }
 
@@ -252,7 +217,7 @@ where
         >
     where ForwardFailure == Never {
         .init(
-            forward: composeSecondFailure(forward, then: next.forward),
+            forward: { input throws(NextForwardFailure) in try next.forward(forward(input)) },
             backward: composeBackwardFailures(backward, after: next.backward)
         )
     }
@@ -268,8 +233,8 @@ where
         .Adapter<ForwardFailure, Never>
     where BackwardFailure == Never {
         .init(
-            forward: composeFirstFailure(forward, then: next.forward),
-            backward: composeTotal(next.backward, then: backward)
+            forward: { input throws(ForwardFailure) in next.forward(try forward(input)) },
+            backward: { backward(next.backward($0)) }
         )
     }
 
@@ -285,8 +250,8 @@ where
         .Adapter<ForwardFailure, NextBackwardFailure>
     where BackwardFailure == Never {
         .init(
-            forward: composeFirstFailure(forward, then: next.forward),
-            backward: composeFirstFailure(next.backward, then: backward)
+            forward: { input throws(ForwardFailure) in next.forward(try forward(input)) },
+            backward: { input throws(NextBackwardFailure) in backward(try next.backward(input)) }
         )
     }
 
@@ -301,8 +266,8 @@ where
         .Adapter<ForwardFailure, BackwardFailure>
     {
         .init(
-            forward: composeFirstFailure(forward, then: next.forward),
-            backward: composeSecondFailure(next.backward, then: backward)
+            forward: { input throws(ForwardFailure) in next.forward(try forward(input)) },
+            backward: { input throws(BackwardFailure) in try backward(next.backward(input)) }
         )
     }
 
@@ -321,7 +286,7 @@ where
         >
     {
         .init(
-            forward: composeFirstFailure(forward, then: next.forward),
+            forward: { input throws(ForwardFailure) in next.forward(try forward(input)) },
             backward: composeBackwardFailures(backward, after: next.backward)
         )
     }
@@ -339,7 +304,7 @@ where
     where BackwardFailure == Never {
         .init(
             forward: composeFailures(forward, then: next.forward),
-            backward: composeTotal(next.backward, then: backward)
+            backward: { backward(next.backward($0)) }
         )
     }
 
@@ -360,7 +325,7 @@ where
     where BackwardFailure == Never {
         .init(
             forward: composeFailures(forward, then: next.forward),
-            backward: composeFirstFailure(next.backward, then: backward)
+            backward: { input throws(NextBackwardFailure) in backward(try next.backward(input)) }
         )
     }
 
@@ -380,7 +345,7 @@ where
     {
         .init(
             forward: composeFailures(forward, then: next.forward),
-            backward: composeSecondFailure(next.backward, then: backward)
+            backward: { input throws(BackwardFailure) in try backward(next.backward(input)) }
         )
     }
 
