@@ -22,11 +22,11 @@
 
             return [
                 """
-                \(raw: access)struct Folds {
-                    \(raw: members)
+                \(raw: access)nonisolated struct Folds {
+                    \(raw: Spelling.unescapingLabels(members))
                 }
 
-                \(raw: access)static var folds: Folds {
+                \(raw: access)nonisolated static var folds: Folds {
                     Folds()
                 }
                 """
@@ -43,7 +43,7 @@
             let payload =
                 coproductCase.parameters.isEmpty
                 ? "Void"
-                : coproductCase.payload.trimmedDescription
+                : Spelling.type(coproductCase.payload, whole: whole)
             let branches = analysis.cases.map { candidate in
                 candidate.conditional(
                     candidate.name.text == name

@@ -1,4 +1,5 @@
 #if Macro
+    import Coproduct_Syntax
     import SwiftSyntax
     import SwiftSyntaxMacros
 
@@ -15,6 +16,9 @@
         ) throws(MacroExpansionErrorMessage) -> [DeclSyntax] {
             guard let declaration = declaration.as(EnumDeclSyntax.self) else {
                 throw MacroExpansionErrorMessage("@Folds applies to an enum declaration only.")
+            }
+            if let problem = Coproduct.Analysis(declaration).problem(member: "folds") {
+                throw MacroExpansionErrorMessage("@Folds " + problem)
             }
             return Fold.Derivation.expansion(of: declaration)
         }

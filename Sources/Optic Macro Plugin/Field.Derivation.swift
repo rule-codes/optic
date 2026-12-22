@@ -11,7 +11,7 @@
             of type: some TypeSyntaxProtocol,
             declaredBy structure: StructDeclSyntax
         ) -> [ExtensionDeclSyntax] {
-            let conformance = isolation(of: structure).map { "\($0) __OpticFieldAccessible" } ?? "__OpticFieldAccessible"
+            let conformance = Attribute.globalActor(of: structure).map { "\($0) __OpticFieldAccessible" } ?? "__OpticFieldAccessible"
             let declaration: DeclSyntax = """
                 extension \(type.trimmed): \(raw: conformance) {}
                 """
@@ -19,18 +19,16 @@
         }
 
         static func expansion(of structure: StructDeclSyntax) -> [DeclSyntax] {
-            let whole = structure.name.text
-            let access =
-                structure.modifiers
-                .first(where: { ["public", "package"].contains($0.name.text) })
-                .map { "\($0.name.text) " } ?? ""
-            var scan = Field.Scan(whole: whole, access: access)
+            let type = Access(type: structure.modifiers)
+            let access = type.prefix
+            var scan = Field.Scan(structure: structure, access: type)
             scan.visit(structure.memberBlock.members, clause: nil)
             let members = scan.members
             let identities = scan.identities
             let names = scan.names
             let initializer = access.isEmpty ? "" : "\n\(access)init() {}"
-            let isolated = isolation(of: structure).map { "\($0) " } ?? ""
+            let isolated = Attribute.globalActor(of: structure).map { "\($0) " } ?? ""
+            let unwarned = scan.deprecated ? "@available(*, deprecated) " : ""
             return [
                 """
                 \(raw: isolated)\(raw: access)struct Fields {
@@ -44,22 +42,15 @@
                 """,
                 """
                 #if !hasFeature(Embedded)
-                \(raw: isolated)\(raw: access)static func __fieldIdentity(of keyPath: Swift::AnyKeyPath) -> __OpticFieldIdentity? {
+                \(raw: unwarned)\(raw: isolated)\(raw: access)static func __fieldIdentity(of keyPath: Swift::AnyKeyPath) -> __OpticFieldIdentity? {
                     \(raw: (identities + ["return nil"]).joined(separator: "\n"))
                 }
-                \(raw: isolated)\(raw: access)static func __fieldName(of keyPath: Swift::AnyKeyPath) -> Swift::String? {
+                \(raw: unwarned)\(raw: isolated)\(raw: access)static func __fieldName(of keyPath: Swift::AnyKeyPath) -> Swift::String? {
                     \(raw: (names + ["return nil"]).joined(separator: "\n"))
                 }
                 #endif
                 """,
             ]
-        }
-
-        private static func isolation(of structure: StructDeclSyntax) -> Swift::String? {
-            structure.attributes
-                .compactMap { $0.as(AttributeSyntax.self)?.attributeName.trimmedDescription }
-                .first { $0.hasSuffix("Actor") }
-                .map { "@\($0)" }
         }
 
         static func stored(_ variable: VariableDeclSyntax) -> Swift::Bool {

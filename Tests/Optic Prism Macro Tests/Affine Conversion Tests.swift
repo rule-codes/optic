@@ -18,7 +18,7 @@
 
     @Test
     func `derived affine traversal updates only its matching case`() {
-        let traversal = AffineResult.prisms.value.affine
+        let traversal = Optic<AffineResult, AffineResult, Int, Int>.Affine(AffineResult.prisms.value)
 
         guard case .right(let context) = traversal.decompose(.value(21)) else {
             Issue.record("Expected value to match")
@@ -42,7 +42,9 @@
 
     @Test
     func `derived affine traversal transforms a generic family`() {
-        let traversal = GenericResult<Int>.prisms.value(to: String.self).affine
+        let traversal = Optic<GenericResult<Int>, GenericResult<String>, Int, String>.Affine(
+            GenericResult<Int>.prisms.value(to: String.self)
+        )
 
         guard case .value("42") = traversal.map(.value(42), { "\($0)" }) else {
             Issue.record("Expected a transformed target value")

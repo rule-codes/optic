@@ -17,9 +17,9 @@
         static func expansion(_ analysis: Coproduct.Analysis) -> [DeclSyntax] {
             let access = analysis.access.map { "\($0.name.text) " } ?? ""
             let whole = analysis.whole.trimmedDescription
-            let members = analysis.cases.map { coproductCase in
+            let members = analysis.cases.filter { !$0.isUnavailable }.map { coproductCase in
                 let name = coproductCase.name.text
-                let payload = coproductCase.parameters.isEmpty ? "Void" : coproductCase.payload.trimmedDescription
+                let payload = coproductCase.parameters.isEmpty ? "Void" : Spelling.type(coproductCase.payload, whole: whole)
                 return coproductCase.conditional(
                     """
                     \(access)var \(name): Optic<\(whole), \(whole), \(payload), \(payload)>.Case {
@@ -31,11 +31,11 @@
 
             return [
                 """
-                \(raw: access)struct Cases {
-                    \(raw: members)
+                \(raw: access)nonisolated struct Cases {
+                    \(raw: Spelling.unescapingLabels(members))
                 }
 
-                \(raw: access)static var cases: Cases {
+                \(raw: access)nonisolated static var cases: Cases {
                     Cases()
                 }
                 """

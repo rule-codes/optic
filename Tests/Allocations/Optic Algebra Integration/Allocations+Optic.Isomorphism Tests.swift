@@ -48,33 +48,33 @@
 
         // CEILING: A closure in generic code keeps the type parameters in a context, one for each closure of the optic.
         @Test
-        func `Optic.Isomorphism.unit() where Focus == Replacement, Source == Pair<Focus, Void>, Source == Target`() {
-            Self.record("Optic.Isomorphism.unit() where Focus == Replacement, Source == Pair<Focus, Void>, Source == Target", expected: 2) {
-                Benchmark.consume(Optic<Pair<Int, Void>, Pair<Int, Void>, Int, Int>.Isomorphism.unit())
+        func `Optic.Isomorphism.unit(trailing:) where Focus == Replacement, Source == Pair<Focus, Void>, Source == Target`() {
+            Self.record("Optic.Isomorphism.unit(trailing:) where Focus == Replacement, Source == Pair<Focus, Void>, Source == Target", expected: 2) {
+                Benchmark.consume(Optic<Pair<Int, Void>, Pair<Int, Void>, Int, Int>.Isomorphism.unit(trailing: Void.self))
             }
         }
 
         // CEILING: A closure in generic code keeps the type parameters in a context, one for each closure of the optic.
         @Test
-        func `Optic.Isomorphism.unit() where Focus == Replacement, Source == Pair<Void, Focus>, Source == Target`() {
-            Self.record("Optic.Isomorphism.unit() where Focus == Replacement, Source == Pair<Void, Focus>, Source == Target", expected: 2) {
-                Benchmark.consume(Optic<Pair<Void, Int>, Pair<Void, Int>, Int, Int>.Isomorphism.unit())
+        func `Optic.Isomorphism.unit(leading:) where Focus == Replacement, Source == Pair<Void, Focus>, Source == Target`() {
+            Self.record("Optic.Isomorphism.unit(leading:) where Focus == Replacement, Source == Pair<Void, Focus>, Source == Target", expected: 2) {
+                Benchmark.consume(Optic<Pair<Void, Int>, Pair<Void, Int>, Int, Int>.Isomorphism.unit(leading: Void.self))
             }
         }
 
         // CEILING: A closure in generic code keeps the type parameters in a context, one for each closure of the optic.
         @Test
-        func `Optic.Isomorphism.zero() where Focus == Replacement, Source == Either<Focus, Never>, Source == Target`() {
-            Self.record("Optic.Isomorphism.zero() where Focus == Replacement, Source == Either<Focus, Never>, Source == Target", expected: 2) {
-                Benchmark.consume(Optic<Either<Int, Never>, Either<Int, Never>, Int, Int>.Isomorphism.zero())
+        func `Optic.Isomorphism.zero(trailing:) where Focus == Replacement, Source == Either<Focus, Never>, Source == Target`() {
+            Self.record("Optic.Isomorphism.zero(trailing:) where Focus == Replacement, Source == Either<Focus, Never>, Source == Target", expected: 2) {
+                Benchmark.consume(Optic<Either<Int, Never>, Either<Int, Never>, Int, Int>.Isomorphism.zero(trailing: Never.self))
             }
         }
 
         // CEILING: A closure in generic code keeps the type parameters in a context, one for each closure of the optic.
         @Test
-        func `Optic.Isomorphism.zero() where Focus == Replacement, Source == Either<Never, Focus>, Source == Target`() {
-            Self.record("Optic.Isomorphism.zero() where Focus == Replacement, Source == Either<Never, Focus>, Source == Target", expected: 2) {
-                Benchmark.consume(Optic<Either<Never, Int>, Either<Never, Int>, Int, Int>.Isomorphism.zero())
+        func `Optic.Isomorphism.zero(leading:) where Focus == Replacement, Source == Either<Never, Focus>, Source == Target`() {
+            Self.record("Optic.Isomorphism.zero(leading:) where Focus == Replacement, Source == Either<Never, Focus>, Source == Target", expected: 2) {
+                Benchmark.consume(Optic<Either<Never, Int>, Either<Never, Int>, Int, Int>.Isomorphism.zero(leading: Never.self))
             }
         }
     }

@@ -48,19 +48,19 @@
             )
         }
 
-        public static func unit() -> Self where Source == Pair<Void, Focus> {
+        public static func unit(leading _: Void.Type) -> Self where Source == Pair<Void, Focus> {
             .init(forward: { $0.second }, backward: { Pair((), $0) })
         }
 
-        public static func unit() -> Self where Source == Pair<Focus, Void> {
+        public static func unit(trailing _: Void.Type) -> Self where Source == Pair<Focus, Void> {
             .init(forward: { $0.first }, backward: { Pair($0, ()) })
         }
 
-        public static func zero() -> Self where Source == Either<Never, Focus> {
+        public static func zero(leading _: Never.Type) -> Self where Source == Either<Never, Focus> {
             .init(forward: { $0.value }, backward: { .right($0) })
         }
 
-        public static func zero() -> Self where Source == Either<Focus, Never> {
+        public static func zero(trailing _: Never.Type) -> Self where Source == Either<Focus, Never> {
             .init(forward: { $0.value }, backward: { .left($0) })
         }
 

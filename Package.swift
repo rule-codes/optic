@@ -102,6 +102,8 @@ let package = Package(
             dependencies: [
                 .target(name: "Optic Case Macro"),
                 .target(name: "Optic Macro Plugin"),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
             ]
         ),
         .target(
@@ -179,7 +181,6 @@ let package = Package(
             dependencies: [
                 .target(name: "Optic Macro Plugin"),
                 .target(name: "Optic"),
-                .product(name: "Either", package: "either", condition: .when(traits: ["Macro"])),
             ]
         ),
         .testTarget(

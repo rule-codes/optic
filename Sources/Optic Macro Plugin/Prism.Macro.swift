@@ -1,4 +1,5 @@
 #if Macro
+    import Coproduct_Syntax
     import SwiftSyntax
     import SwiftSyntaxMacros
 
@@ -11,12 +12,15 @@
             of _: AttributeSyntax,
             providingMembersOf declaration: some DeclGroupSyntax,
             conformingTo _: [TypeSyntax],
-            in _: some MacroExpansionContext
+            in context: some MacroExpansionContext
         ) throws(MacroExpansionErrorMessage) -> [DeclSyntax] {
             guard let declaration = declaration.as(EnumDeclSyntax.self) else {
                 throw MacroExpansionErrorMessage("@Prisms applies to an enum declaration only.")
             }
-            return Prism.Derivation.expansion(of: declaration)
+            if let problem = Coproduct.Analysis(declaration).problem(member: "prisms") {
+                throw MacroExpansionErrorMessage("@Prisms " + problem)
+            }
+            return Prism.Derivation.expansion(of: declaration.publicized(by: context.lexicalContext))
         }
 
         static func expansion(
@@ -24,9 +28,12 @@
             attachedTo declaration: some DeclGroupSyntax,
             providingExtensionsOf type: some TypeSyntaxProtocol,
             conformingTo protocols: [TypeSyntax],
-            in _: some MacroExpansionContext
+            in context: some MacroExpansionContext
         ) throws(MacroExpansionErrorMessage) -> [ExtensionDeclSyntax] {
-            guard declaration.is(EnumDeclSyntax.self), !protocols.isEmpty else { return [] }
+            guard let declaration = declaration.as(EnumDeclSyntax.self), !protocols.isEmpty,
+                Coproduct.Analysis(declaration).problem(member: "prisms") == nil,
+                !declaration.isUnreachable(in: context.lexicalContext)
+            else { return [] }
             return Prism.Derivation.extensions(of: type)
         }
     }

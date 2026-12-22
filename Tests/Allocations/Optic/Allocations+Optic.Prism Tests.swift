@@ -49,15 +49,6 @@
             }
         }
 
-        // CEILING: The result keeps one closure, which captures its parts in one context.
-        @Test
-        func `Optic.Prism.affine`() {
-            let prism = Self.prism
-            Self.record("Optic.Prism.affine", expected: 1) {
-                Benchmark.consume(prism.affine)
-            }
-        }
-
         // CEILING: The match and the embedding each capture the value, and the closure over the empty focus is wrapped once more.
         @Test
         func `Optic.Prism.fixed(_:)`() {

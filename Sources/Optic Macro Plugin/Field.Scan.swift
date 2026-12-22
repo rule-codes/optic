@@ -3,21 +3,19 @@
 
     extension Field {
         struct Scan {
-            let whole: Swift::String
-            let access: Swift::String
+            let structure: StructDeclSyntax
+            let access: Access
             var members: [Swift::String] = []
             var identities: [Swift::String] = []
             var names: [Swift::String] = []
             var position = 0
             var clauses = 0
+            var deprecated = false
         }
     }
 
     extension Field.Scan {
-        init(whole: Swift::String, access: Swift::String) {
-            self.whole = whole
-            self.access = access
-        }
+        private var whole: Swift::String { structure.name.text }
 
         mutating func visit(_ items: MemberBlockItemListSyntax, clause: Swift::Int?) {
             var index = 0
@@ -39,14 +37,26 @@
                         positions = "[\(position)]"
                         position += 1
                     }
-                    guard variable.bindingSpecifier.tokenKind == .keyword(.var), variable.attributes.isEmpty
+                    let type = binding.typeAnnotation.map { Spelling.type($0.type, whole: whole) }
+                    let concealed = Spelling.concealed(in: structure.memberBlock.members)
+                    guard variable.bindingSpecifier.tokenKind == .keyword(.var),
+                        !Attribute.isWrapped(variable, in: structure),
+                        !Attribute.isUnavailable(variable.attributes),
+                        type.map({ !Spelling.mentions($0, any: concealed) }) ?? true
                     else { continue }
                     identities.append(
                         "if keyPath == \\\(whole).\(name) as Swift::AnyKeyPath { return .init(positions: \(positions)) }"
                     )
-                    names.append("if keyPath == \\\(whole).\(name) as Swift::AnyKeyPath { return \"\(name)\" }")
+                    names.append("if keyPath == \\\(whole).\(name) as Swift::AnyKeyPath { return \"\(name.filter { $0 != "`" })\" }")
+                    let member = Access(setterOf: variable.modifiers).prefix(within: access)
+                    let available = variable.attributes
+                        .compactMap { $0.as(AttributeSyntax.self) }
+                        .filter { $0.attributeName.trimmedDescription == "available" }
+                        .map { "\($0.trimmedDescription) " }
+                        .joined()
+                    deprecated = deprecated || available.contains("deprecated")
                     members.append(
-                        "\(access)let \(name) = Optic.Field(identity: .init(positions: \(positions)), "
+                        "\(available)\(member)let \(name) = Optic.Field(identity: .init(positions: \(positions)), "
                             + "get: { (whole: \(whole)) in whole.\(name) }, "
                             + "modify: { (whole: inout \(whole), transform) in transform(&whole.\(name)) })"
                     )
@@ -68,6 +78,7 @@
                     inner.visit(declarations, clause: number)
                 }
                 clauses = inner.clauses
+                deprecated = inner.deprecated
                 members += [header] + inner.members
                 identities += [header] + inner.identities
                 names += [header] + inner.names

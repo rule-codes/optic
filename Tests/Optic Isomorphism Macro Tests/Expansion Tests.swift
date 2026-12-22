@@ -1,4 +1,5 @@
 #if Macro
+    import Algebra_Shape_Syntax
     import SwiftSyntax
     import SwiftSyntaxBuilder
     import SwiftSyntaxMacroExpansion
@@ -107,10 +108,12 @@
     }
 
     private func typeChanging(_ source: DeclSyntax) -> Bool {
-        Optic_Macro_Plugin::Isomorphism.Derivation.expansion(of: source.cast(StructDeclSyntax.self))
-            .map(\.description)
-            .joined()
-            .contains("to _:")
+        Optic_Macro_Plugin::Isomorphism.Derivation.expansion(
+            Algebra.Shape.Syntax.Properties(source.cast(StructDeclSyntax.self), memberwise: .required)
+        )
+        .map(\.description)
+        .joined()
+        .contains("to _:")
     }
 
     @Test

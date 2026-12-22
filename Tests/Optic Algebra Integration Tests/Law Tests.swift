@@ -1,5 +1,6 @@
 #if Bifunctor
     import Algebra_Test_Support
+    import Either
     import Optic_Isomorphism_Macro
     import Optic_Lens_Macro
     import Optic_Algebra_Integration
@@ -47,9 +48,9 @@
         let source = Pair(Pair(1, "x"), true)
         let rebuilt = associating.backward(associating.forward(source))
         #expect(rebuilt.first.first == 1 && rebuilt.first.second == "x" && rebuilt.second)
-        let unit: Optic<Pair<Void, Int>, Pair<Void, Int>, Int, Int>.Isomorphism = .unit()
+        let unit: Optic<Pair<Void, Int>, Pair<Void, Int>, Int, Int>.Isomorphism = .unit(leading: Void.self)
         #expect(unit.forward(unit.backward(42)) == 42)
-        let trailing: Optic<Pair<Int, Void>, Pair<Int, Void>, Int, Int>.Isomorphism = .unit()
+        let trailing: Optic<Pair<Int, Void>, Pair<Int, Void>, Int, Int>.Isomorphism = .unit(trailing: Void.self)
         #expect(trailing.forward(trailing.backward(42)) == 42)
     }
     #if Macro
@@ -71,9 +72,9 @@
     #endif
 
     @Test func `sum units and associativity round trip both directions`() {
-        let zero: Optic<Either<Never, Int>, Either<Never, Int>, Int, Int>.Isomorphism = .zero()
+        let zero: Optic<Either<Never, Int>, Either<Never, Int>, Int, Int>.Isomorphism = .zero(leading: Never.self)
         #expect(zero.forward(zero.backward(42)) == 42)
-        let trailing: Optic<Either<Int, Never>, Either<Int, Never>, Int, Int>.Isomorphism = .zero()
+        let trailing: Optic<Either<Int, Never>, Either<Int, Never>, Int, Int>.Isomorphism = .zero(trailing: Never.self)
         #expect(trailing.forward(trailing.backward(42)) == 42)
         let iso: Optic<Either<Either<Int, String>, Bool>, Either<Either<Int, String>, Bool>, Either<Int, Either<String, Bool>>, Either<Int, Either<String, Bool>>>.Isomorphism =
             .associativity()
@@ -111,5 +112,12 @@
             #expect(bazaar.focuses.count == source.count)
             #expect(bazaar.reconstruct(source).elementsEqual(source))
         }
+    }
+    @Test func `the unit and zero isomorphisms of two empty sides have one name each`() {
+        let leading: Optic<Pair<Void, Void>, Pair<Void, Void>, Void, Void>.Isomorphism = .unit(leading: Void.self)
+        let trailing: Optic<Pair<Void, Void>, Pair<Void, Void>, Void, Void>.Isomorphism = .unit(trailing: Void.self)
+        _ = (leading, trailing)
+        _ = Optic<Either<Never, Never>, Either<Never, Never>, Never, Never>.Isomorphism.zero(leading: Never.self)
+        _ = Optic<Either<Never, Never>, Either<Never, Never>, Never, Never>.Isomorphism.zero(trailing: Never.self)
     }
 #endif

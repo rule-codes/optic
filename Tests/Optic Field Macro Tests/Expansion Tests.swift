@@ -7,7 +7,7 @@
     @testable import Optic_Macro_Plugin
 
     private let fieldMacros: [String: MacroSpec] = [
-        "Fields": MacroSpec(type: Optic_Macro_Plugin::Field.Macro.self)
+        "Fields": MacroSpec(type: Optic_Macro_Plugin::Field.Macro.self, conformances: ["__OpticFieldAccessible"])
     ]
 
     @Test

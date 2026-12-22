@@ -19,7 +19,7 @@ where
 extension __OpticRawValuePrisms
 where
     Represented: Copyable & Escapable,
-    Represented.RawValue: Copyable & Escapable
+    Represented.RawValue: Copyable & Escapable & Equatable
 {
     public var rawValue:
         Optic<
@@ -31,7 +31,7 @@ where
     {
         .init(
             match: { rawValue in
-                guard let represented = Represented(rawValue: rawValue) else {
+                guard let represented = Represented(rawValue: rawValue), Represented.raw(represented) == rawValue else {
                     return .left(rawValue)
                 }
                 return .right(represented)

@@ -33,4 +33,13 @@
         #expect(!derived("@Lenses struct Inventory<Value> { var values: [Value]; var spare: Value }").contains("to _:"))
         #expect(!derived("@Lenses struct Inventory<Value: Equatable> { var values: [Value] }").contains("to _:"))
     }
+
+    @Test
+    func `a traversal is derived for an array spelled by name`() {
+        let expansion = Optic_Macro_Plugin::Traversal.Derivation.expansion(
+            of: DeclSyntax("@Lenses struct S { var values: Array<Int> }").cast(StructDeclSyntax.self)
+        ).map(\.description).joined()
+
+        #expect(expansion.contains("var values:"))
+    }
 #endif

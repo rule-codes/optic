@@ -26,14 +26,14 @@
 
         static func expansion(_ analysis: Coproduct.Analysis) -> [DeclSyntax] {
             let access = analysis.access.map { "\($0.name.text) " } ?? ""
-            let members = analysis.cases.map {
+            let members = analysis.cases.filter { !$0.isUnavailable }.map {
                 $0.conditional(property($0, analysis: analysis, access: access))
             }.joined(separator: "\n")
 
             return [
                 """
                 \(raw: access)nonisolated struct Prisms {
-                    \(raw: members)
+                    \(raw: Spelling.unescapingLabels(members))
                 }
                 """,
                 """
@@ -51,7 +51,7 @@
         ) -> String {
             let name = coproductCase.name.text
             let whole = analysis.whole.trimmedDescription
-            let payload = coproductCase.payload.trimmedDescription
+            let payload = Spelling.type(coproductCase.payload, whole: whole)
 
             let embed: String
             switch coproductCase.parameters.count {
@@ -85,17 +85,18 @@
                 coproductCase.isDirectReference(to: parameter),
                 analysis.cases
                     .filter({ $0.name.text != name })
-                    .allSatisfy({ !$0.references(parameter) })
+                    .allSatisfy({ !$0.references(parameter) && !analysis.depends($0) })
             {
+                let replacement = Spelling.replacement(avoiding: [whole, parameter.text])
                 declaration += """
 
-                    \(access)func \(name)<Replacement>(
-                        to _: Replacement.Type
+                    \(access)func \(name)<\(replacement)>(
+                        to _: \(replacement).Type
                     ) -> Optic<
                         \(whole)<\(parameter.text)>,
-                        \(whole)<Replacement>,
+                        \(whole)<\(replacement)>,
                         \(parameter.text),
-                        Replacement
+                        \(replacement)
                     >.Prism {
                         .init(
                             match: { whole in

@@ -7,7 +7,7 @@ where
     Replacement: Copyable & Escapable
 {
     public struct Bazaar {
-        public var focuses: [Focus]
+        public private(set) var focuses: [Focus]
         private var _reconstruct: (consuming [Replacement]) -> Target
 
         public init(
