@@ -75,7 +75,7 @@ extension `Optic Tests`.Unit {
     }
 
     @Test
-    fileprivate func `isomorphisms reverse and compose with the operator`() {
+    fileprivate func `isomorphisms reverse and compose`() {
         let text = Optic<Int, Int, String, String>.Isomorphism(
             forward: String.init,
             backward: { Int($0)! }
@@ -84,7 +84,7 @@ extension `Optic Tests`.Unit {
             forward: { $0.count },
             backward: { String(repeating: "x", count: $0) }
         )
-        let composed = text >>> count
+        let composed = text.appending(count)
 
         #expect(composed.forward(123) == 3)
         #expect(text.reversed.forward("42") == 42)
@@ -179,6 +179,13 @@ extension `Optic Tests`.Unit {
             Issue.record("Expected nil to remain an unmatched source")
             return
         }
+        let none = Int?.prisms.none
+        #expect(none.matches(.none))
+        guard case .left(.some(42)) = none.match(.some(42)) else {
+            Issue.record("Expected a value to remain an unmatched source")
+            return
+        }
+        #expect(none.embed(()) == .none)
         #expect(success.extract(.success(42)) == 42)
         guard case .left(.failure(.expected)) = success.match(.failure(.expected)) else {
             Issue.record("Expected a failure to remain an unmatched result")
@@ -188,7 +195,7 @@ extension `Optic Tests`.Unit {
 
     @Test
     fileprivate func `lens and prism compose to an affine optic`() {
-        let user = route >>> Route.prisms.user
+        let user = route.appending(Route.prisms.user)
         let person = Person(name: "Blob", route: .user(1))
 
         #expect(user.extract(person) == 1)
@@ -206,7 +213,7 @@ extension `Optic Tests`.Unit {
     fileprivate func `traversal composition reconstructs nested cardinalities`() {
         let outer = Optic<[[Int]], [[String]], [Int], [String]>.Traversal.each
         let inner = Optic<[Int], [String], Int, String>.Traversal.each
-        let each = outer >>> inner
+        let each = outer.appending(inner)
 
         #expect(each.map([[1, 2], [], [3]]) { "v=\($0)" } == [["v=1", "v=2"], [], ["v=3"]])
     }

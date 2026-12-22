@@ -111,41 +111,6 @@ where
     Source: ~Copyable & ~Escapable,
     Target: ~Copyable & Escapable,
     Focus: ~Copyable & Escapable,
-    Replacement: ~Copyable & Escapable
-{
-    public func appending<
-        NextFocus: ~Copyable & Escapable,
-        NextReplacement: ~Copyable & ~Escapable
-    >(
-        _ next: Optic<Focus, Replacement, NextFocus, NextReplacement>.Lens
-    ) -> Optic<Source, Target, NextFocus, NextReplacement>.Lens {
-        Optic<Source, Target, Focus, Replacement>.Lens(self).appending(next)
-    }
-
-    public func appending<
-        NextFocus: ~Copyable & Escapable,
-        NextReplacement: ~Copyable & ~Escapable
-    >(
-        _ next: Optic<Focus, Replacement, NextFocus, NextReplacement>.Prism
-    ) -> Optic<Source, Target, NextFocus, NextReplacement>.Prism {
-        Optic<Source, Target, Focus, Replacement>.Prism(self).appending(next)
-    }
-
-    public func appending<
-        NextFocus: ~Copyable & Escapable,
-        NextReplacement: ~Copyable & ~Escapable
-    >(
-        _ next: Optic<Focus, Replacement, NextFocus, NextReplacement>.Affine
-    ) -> Optic<Source, Target, NextFocus, NextReplacement>.Affine {
-        Optic<Source, Target, Focus, Replacement>.Affine(self).appending(next)
-    }
-}
-
-extension Optic.Isomorphism
-where
-    Source: ~Copyable & ~Escapable,
-    Target: ~Copyable & Escapable,
-    Focus: ~Copyable & Escapable,
     Replacement: ~Copyable & ~Escapable
 {
 
@@ -154,29 +119,6 @@ where
             .Adapter<Never, Never>
     {
         .init(forward: forward, backward: backward)
-    }
-}
-
-extension Optic.Isomorphism
-where
-    Source: ~Copyable & ~Escapable,
-    Target: ~Copyable & Escapable,
-    Focus: ~Copyable & Escapable,
-    Replacement: ~Copyable & Escapable
-{
-    public func appending<
-        NextFocus: ~Copyable & Escapable,
-        NextReplacement: ~Copyable & ~Escapable,
-        ForwardFailure: Swift::Error,
-        BackwardFailure: Swift::Error
-    >(
-        _ next: Optic<Focus, Replacement, NextFocus, NextReplacement>
-            .Adapter<ForwardFailure, BackwardFailure>
-    )
-        -> Optic<Source, Target, NextFocus, NextReplacement>
-        .Adapter<ForwardFailure, BackwardFailure>
-    {
-        adapter.appending(next)
     }
 }
 

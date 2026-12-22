@@ -106,6 +106,7 @@ extension `Traversal Tests`.Unit {
         #expect(traversal.get([1, 2, 3]) == [1])
         #expect(traversal.get([]) == [])
         #expect(traversal.modify([1, 2, 3]) { $0 * 10 } == [10, 2, 3])
+        #expect(traversal.modify([]) { $0 * 10 } == [])
     }
 
     @Test

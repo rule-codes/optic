@@ -223,14 +223,14 @@ extension `Setter Tests`.Integration {
         let valueSetter = Optic<Inner, Inner, Int, Int>.Setter(
             modify: { inner, f in Inner(value: f(inner.value)) }
         )
-        let composed = innerSetter >>> valueSetter
+        let composed = innerSetter.appending(valueSetter)
 
         let outer = Outer(inner: Inner(value: 10))
         #expect(composed.over(outer) { $0 * 2 } == Outer(inner: Inner(value: 20)))
     }
 
     @Test
-    func `Lens composed with Setter via operator yields Setter`() {
+    func `a Lens composes with a Setter once it is converted to one`() {
         struct Outer: Equatable, Sendable {
             var inner: Int
         }
@@ -241,7 +241,7 @@ extension `Setter Tests`.Integration {
         let doublingSetter = Optic<Int, Int, Int, Int>.Setter(
             modify: { value, f in f(value) }
         )
-        let composed: Optic<Outer, Outer, Int, Int>.Setter = innerLens >>> doublingSetter
+        let composed = Optic<Outer, Outer, Int, Int>.Setter(innerLens).appending(doublingSetter)
         #expect(composed.over(Outer(inner: 5)) { $0 * 2 } == Outer(inner: 10))
     }
 }

@@ -58,7 +58,7 @@ func proveAdapterCapabilities() {
         backward: secondBackward
     )
     let normalizedForward: Optic<Int, Int, Double, Double>.Adapter<Second.Forward, Second.Backward> =
-        total >>> second
+        total.appending(second)
     _ = normalizedForward
 }
 
@@ -109,11 +109,11 @@ func proveComposition() {
         Optic<Int, Int, Double, Double>.Adapter<
             Either<First.Forward, Second.Forward>,
             Either<First.Backward, Second.Backward>
-        > = independent >>> second
+        > = independent.appending(second)
     _ = composed
 
     let normalizedBackward: Optic<Int, Int, String, String>.Adapter<First.Forward, First.Backward> =
-        independent >>> Optic<String, String, String, String>.Isomorphism.identity
+        independent.appending(Optic<String, String, String, String>.Isomorphism.identity.adapter)
     _ = normalizedBackward
 }
 
@@ -134,7 +134,8 @@ func proveOwnership() {
         match: { .right(Double($0)) },
         embed: { String($0.value) }
     )
-    let isomorphismThenPrism: Optic<Scoped, Linear, Double, Scoped>.Prism = isomorphism >>> prism
+    let isomorphismThenPrism: Optic<Scoped, Linear, Double, Scoped>.Prism =
+        Optic<Scoped, Linear, Int, String>.Prism(isomorphism).appending(prism)
     _ = isomorphismThenPrism
 
     let firstPrism = Optic<Scoped, Linear, Int, String>.Prism(
@@ -146,7 +147,7 @@ func proveOwnership() {
         backward: { String($0.value) }
     )
     let prismThenIsomorphism: Optic<Scoped, Linear, Double, Scoped>.Prism =
-        firstPrism >>> secondIsomorphism
+        firstPrism.appending(Optic<Int, String, Double, Scoped>.Prism(secondIsomorphism))
     _ = prismThenIsomorphism
 
     let reversed: Optic<Scoped, Int, Linear, Scoped>.Isomorphism =

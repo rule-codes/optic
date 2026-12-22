@@ -7,18 +7,6 @@ public protocol __OpticFieldAccessible {
     #endif
 }
 
-#if !hasFeature(Embedded)
-    extension __OpticFieldAccessible {
-        public static func __fieldIdentity(of keyPath: Swift::AnyKeyPath) -> __OpticFieldIdentity? {
-            nil
-        }
-
-        public static func __fieldName(of keyPath: Swift::AnyKeyPath) -> Swift::String? {
-            nil
-        }
-    }
-#endif
-
 extension Optic.Field {
     public typealias Accessible = __OpticFieldAccessible
 }

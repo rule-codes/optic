@@ -24,31 +24,11 @@
 
         // CEILING: Each converted optic and the result keep their closures in contexts of their own.
         @Test
-        func `Optic.Prism.appending(_: Optic<Focus, Replacement, NextFocus, NextReplacement>.Isomorphism)`() {
-            let prism = Self.prism
-            let isomorphism = Self.isomorphism
-            Self.record("Optic.Prism.appending(_: Optic<Focus, Replacement, NextFocus, NextReplacement>.Isomorphism)", expected: 3) {
-                Benchmark.consume(prism.appending(isomorphism))
-            }
-        }
-
-        // CEILING: Each converted optic and the result keep their closures in contexts of their own.
-        @Test
         func `Optic.Prism.appending(_: Optic<Focus, Replacement, NextFocus, NextReplacement>.Lens)`() {
             let prism = Self.prism
             let lens = Self.lens
             Self.record("Optic.Prism.appending(_: Optic<Focus, Replacement, NextFocus, NextReplacement>.Lens)", expected: 3) {
                 Benchmark.consume(prism.appending(lens))
-            }
-        }
-
-        // CEILING: Each converted optic and the result keep their closures in contexts of their own.
-        @Test
-        func `Optic.Prism.appending(_: Optic<Focus, Replacement, NextFocus, NextReplacement>.Setter)`() {
-            let prism = Self.prism
-            let setter = Self.setter
-            Self.record("Optic.Prism.appending(_: Optic<Focus, Replacement, NextFocus, NextReplacement>.Setter)", expected: 2) {
-                Benchmark.consume(prism.appending(setter))
             }
         }
 

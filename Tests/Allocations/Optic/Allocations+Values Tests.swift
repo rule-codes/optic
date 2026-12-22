@@ -20,10 +20,6 @@
 
         static var total: Numbers.Adapter<Never, Never> { isomorphism.adapter }
 
-        static var forward: Numbers.Adapter<CancellationError, Never> { .init(forward: { value throws(CancellationError) in value }, backward: { $0 }) }
-
-        static var backward: Numbers.Adapter<Never, CancellationError> { .init(forward: { $0 }, backward: { value throws(CancellationError) in value }) }
-
         static var failing: Numbers.Adapter<CancellationError, CancellationError> {
             .init(forward: { value throws(CancellationError) in value }, backward: { value throws(CancellationError) in value })
         }

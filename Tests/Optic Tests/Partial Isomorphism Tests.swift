@@ -106,8 +106,10 @@ extension `Isomorphism Tests`.Unit {
         let totalRight: Optic<Int, Int, Int, Int>.Isomorphism.Partial<FirstFailure, FirstFailure> =
             first.appending(identity)
         #expect(try left.forward(5) == 15)
+        #expect(try right.forward(5) == 15)
         #expect(try right.backward(15) == 5)
         #expect(total.forward(5) == 5)
+        #expect(total.backward(5) == 5)
         #expect(try totalLeft.forward(5) == 15)
         #expect(try totalRight.backward(15) == 5)
     }

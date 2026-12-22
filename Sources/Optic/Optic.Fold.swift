@@ -143,17 +143,3 @@ where
         }
     }
 }
-
-public func >>> <
-    Source: ~Copyable & ~Escapable,
-    Target: ~Copyable & ~Escapable,
-    Focus: ~Copyable & ~Escapable,
-    Replacement: ~Copyable & ~Escapable,
-    NextFocus: ~Copyable & ~Escapable,
-    NextReplacement: ~Copyable & ~Escapable
->(
-    lhs: Optic<Source, Target, Focus, Replacement>.Fold,
-    rhs: Optic<Focus, Replacement, NextFocus, NextReplacement>.Fold
-) -> Optic<Source, Target, NextFocus, NextReplacement>.Fold {
-    lhs.appending(rhs)
-}

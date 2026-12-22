@@ -49,6 +49,8 @@
         #expect(rebuilt.first.first == 1 && rebuilt.first.second == "x" && rebuilt.second)
         let unit: Optic<Pair<Void, Int>, Pair<Void, Int>, Int, Int>.Isomorphism = .unit()
         #expect(unit.forward(unit.backward(42)) == 42)
+        let trailing: Optic<Pair<Int, Void>, Pair<Int, Void>, Int, Int>.Isomorphism = .unit()
+        #expect(trailing.forward(trailing.backward(42)) == 42)
     }
     #if Macro
         @Test func `prism and affine rebuild preserve cases`() {
@@ -71,6 +73,8 @@
     @Test func `sum units and associativity round trip both directions`() {
         let zero: Optic<Either<Never, Int>, Either<Never, Int>, Int, Int>.Isomorphism = .zero()
         #expect(zero.forward(zero.backward(42)) == 42)
+        let trailing: Optic<Either<Int, Never>, Either<Int, Never>, Int, Int>.Isomorphism = .zero()
+        #expect(trailing.forward(trailing.backward(42)) == 42)
         let iso: Optic<Either<Either<Int, String>, Bool>, Either<Either<Int, String>, Bool>, Either<Int, Either<String, Bool>>, Either<Int, Either<String, Bool>>>.Isomorphism =
             .associativity()
         let sources: [Either<Either<Int, String>, Bool>] = [.left(.left(1)), .left(.right("x")), .right(true)]

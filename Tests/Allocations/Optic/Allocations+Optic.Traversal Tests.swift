@@ -22,16 +22,6 @@
             }
         }
 
-        // CEILING: Each converted optic and the result keep their closures in contexts of their own.
-        @Test
-        func `Optic.Traversal.appending(_: Optic<Focus, Replacement, NextFocus, NextReplacement>.Setter)`() {
-            let traversal = Self.traversal
-            let setter = Self.setter
-            Self.record("Optic.Traversal.appending(_: Optic<Focus, Replacement, NextFocus, NextReplacement>.Setter)", expected: 2) {
-                Benchmark.consume(traversal.appending(setter))
-            }
-        }
-
         // CEILING: A closure in generic code keeps the type parameters in a context, one for each closure of the optic.
         @Test
         func `Optic.Traversal.identity`() {

@@ -104,8 +104,8 @@ extension `Fold Tests`.Unit {
             visit(token.value)
             return true
         }
-        let composed = value >>> inner
-        let identity = Optic<LinearChoice, LinearChoice, LinearChoice, LinearChoice>.Fold.identity >>> value
+        let composed = value.appending(inner)
+        let identity = Optic<LinearChoice, LinearChoice, LinearChoice, LinearChoice>.Fold.identity.appending(value)
 
         #expect(composed.extract(.value(Token(value: 9))) == 9)
         #expect(composed.extract(.other(Token(value: 9))) == nil)
@@ -121,7 +121,7 @@ extension `Fold Tests`.Unit {
             for element in source { visit(element) }
             return !source.isEmpty
         }
-        let composed = pair >>> Optic<Choice<Int>, Choice<Int>, Int, Int>.Fold(copyableValue)
+        let composed = pair.appending(Optic<Choice<Int>, Choice<Int>, Int, Int>.Fold(copyableValue))
         var seen: [Int] = []
         let visited = composed([.value(1), .empty]) { seen.append($0) }
 

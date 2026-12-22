@@ -91,7 +91,7 @@ extension `Adapter Tests`.Unit {
             backward: { String($0) }
         )
         let composed: Optic<Int, Int, Int, Int>.Adapter<SecondFailure, Never> =
-            first >>> second
+            first.appending(second)
 
         #expect(try composed.forward(42) == 42)
         #expect(composed.backward(42) == 42)
@@ -125,7 +125,7 @@ extension `Adapter Tests`.Unit {
             Optic<Int, Int, Double, String>.Adapter<
                 Either<FirstFailure, SecondFailure>,
                 Either<FirstFailure, SecondFailure>
-            > = first >>> second
+            > = first.appending(second)
 
         do throws(Either<FirstFailure, SecondFailure>) {
             _ = try composed.forward(-1)
@@ -184,7 +184,7 @@ extension `Adapter Tests`.Unit {
                 throw .backward
             }
         )
-        let adapter = first >>> second
+        let adapter = first.appending(second)
         let partial = Optic<Int, Int, Int, Int>.Isomorphism.Partial(forward: first.forward, backward: first.backward)
             .appending(Optic<Int, Int, Int, Int>.Isomorphism.Partial(forward: second.forward, backward: second.backward))
 
@@ -211,7 +211,7 @@ extension `Adapter Tests`.Unit {
             backward: { String($0) }
         )
         let composed: Optic<Int, Int, Int, Int>.Adapter<SecondFailure, Never> =
-            isomorphism >>> fallible
+            isomorphism.adapter.appending(fallible)
 
         #expect(adapter.forward(42) == "42")
         #expect(try composed.forward(42) == 42)

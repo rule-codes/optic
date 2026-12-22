@@ -164,14 +164,6 @@ where
 
 extension Optic.Lens
 where Replacement: Escapable {
-    public func appending<
-        NextFocus: Copyable & Escapable,
-        NextReplacement: Copyable & Escapable
-    >(
-        _ next: Optic<Focus, Replacement, NextFocus, NextReplacement>.Isomorphism
-    ) -> Optic<Source, Target, NextFocus, NextReplacement>.Lens {
-        appending(Optic<Focus, Replacement, NextFocus, NextReplacement>.Lens(next))
-    }
 
     public func appending<
         NextFocus: Copyable & Escapable,

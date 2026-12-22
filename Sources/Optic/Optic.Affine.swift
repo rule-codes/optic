@@ -223,33 +223,3 @@ where
         }
     }
 }
-
-extension Optic.Affine
-where Replacement: Escapable {
-    public func appending<
-        NextFocus: Copyable & Escapable,
-        NextReplacement: Copyable & Escapable
-    >(
-        _ next: Optic<Focus, Replacement, NextFocus, NextReplacement>.Isomorphism
-    ) -> Optic<Source, Target, NextFocus, NextReplacement>.Affine {
-        appending(Optic<Focus, Replacement, NextFocus, NextReplacement>.Affine(next))
-    }
-
-    public func appending<
-        NextFocus: Copyable & Escapable,
-        NextReplacement: Copyable & Escapable
-    >(
-        _ next: Optic<Focus, Replacement, NextFocus, NextReplacement>.Lens
-    ) -> Optic<Source, Target, NextFocus, NextReplacement>.Affine {
-        appending(Optic<Focus, Replacement, NextFocus, NextReplacement>.Affine(next))
-    }
-
-    public func appending<
-        NextFocus: Copyable & Escapable,
-        NextReplacement: Copyable & Escapable
-    >(
-        _ next: Optic<Focus, Replacement, NextFocus, NextReplacement>.Prism
-    ) -> Optic<Source, Target, NextFocus, NextReplacement>.Affine {
-        appending(Optic<Focus, Replacement, NextFocus, NextReplacement>.Affine(next))
-    }
-}

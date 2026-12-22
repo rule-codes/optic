@@ -36,7 +36,7 @@ where
     public consuming func reconstruct(
         _ replacements: consuming [Replacement]
     ) -> Target {
-        precondition(replacements.count == focuses.count, "Traversal reconstruction must preserve focus cardinality")
+        precondition(replacements.count == focuses.count)
         return _reconstruct(replacements)
     }
 }
