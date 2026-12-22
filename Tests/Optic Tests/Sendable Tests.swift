@@ -167,6 +167,23 @@ extension `Sendable Tests`.Integration {
         #expect(left.get(root) == Self.branch.get(root))
         #expect(right.set(root, Branch(leaf: Leaf(count: 2))) == Self.branch.set(root, Branch(leaf: Leaf(count: 2))))
     }
+
+    @Test
+    func `A sendable lens as a lens gets and sets the same`() {
+        let lens = Optic<Root, Root, Branch, Branch>.Lens(Self.branch)
+        let root = Root(branch: Branch(leaf: Leaf(count: 1)))
+        let branch = Branch(leaf: Leaf(count: 2))
+        #expect(lens.get(root) == Self.branch.get(root))
+        #expect(lens.set(root, branch) == Self.branch.set(root, branch))
+    }
+
+    @Test
+    func `A sendable prism as a prism embeds and extracts the same`() {
+        let number = Optic<Int?, Int?, Int, Int>.Prism.Sendable(embed: { $0 }, extract: { $0 })
+        let prism = Optic<Int?, Int?, Int, Int>.Prism(number)
+        #expect(prism.extract(prism.embed(7)) == 7)
+        #expect(prism.extract(nil) == nil)
+    }
 }
 
 @Suite

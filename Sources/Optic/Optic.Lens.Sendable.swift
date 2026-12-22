@@ -49,3 +49,19 @@ where
         .init(get: { $0 }, set: { _, replacement in replacement })
     }
 }
+
+extension Optic.Lens
+where
+    Source: Copyable & Escapable,
+    Target: Copyable & Escapable,
+    Focus: Copyable & Escapable,
+    Replacement: Copyable & Escapable
+{
+    public init(_ sendable: Sendable) {
+        let get = sendable.get
+        let set = sendable.set
+        self.init { source in
+            (focus: get(source), reconstruct: { replacement in set(source, replacement) })
+        }
+    }
+}

@@ -42,9 +42,9 @@
 
         // CEILING: The result keeps one closure, which captures its parts in one context.
         @Test
-        func `Optic.Lens.init(_:)`() {
+        func `Optic.Lens.init(_: Optic<Source, Target, Focus, Replacement>.Isomorphism)`() {
             let isomorphism = Self.isomorphism
-            Self.record("Optic.Lens.init(_:)", expected: 1) {
+            Self.record("Optic.Lens.init(_: Optic<Source, Target, Focus, Replacement>.Isomorphism)", expected: 1) {
                 Benchmark.consume(Numbers.Lens(isomorphism))
             }
         }
@@ -78,6 +78,15 @@
         func `Optic.Lens.Sendable.identity`() {
             Self.record("Optic.Lens.Sendable.identity", expected: 2) {
                 Benchmark.consume(Numbers.Lens.Sendable.identity)
+            }
+        }
+
+        // CEILING: The lens keeps one closure, which captures the sendable lens's parts in one context.
+        @Test
+        func `Optic.Lens.init(_: Sendable)`() {
+            let lens = Numbers.Lens.Sendable(get: { $0 }, set: { $1 })
+            Self.record("Optic.Lens.init(_: Sendable)", expected: 1) {
+                Benchmark.consume(Numbers.Lens(lens))
             }
         }
     }

@@ -54,3 +54,22 @@ where
         .init(embed: { $0 }, extract: { $0 })
     }
 }
+
+extension Optic.Prism
+where
+    Source: Copyable & Escapable,
+    Target == Source,
+    Focus: Copyable & Escapable,
+    Replacement == Focus
+{
+    public init(_ sendable: Sendable) {
+        let extract = sendable.extract
+        self.init(
+            match: { source in
+                guard let focus = extract(source) else { return .left(source) }
+                return .right(focus)
+            },
+            embed: sendable.embed
+        )
+    }
+}

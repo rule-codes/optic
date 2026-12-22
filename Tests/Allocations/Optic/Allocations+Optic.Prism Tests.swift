@@ -42,9 +42,9 @@
 
         // CEILING: The match captures the isomorphism in one context; the embedding is its backward closure.
         @Test
-        func `Optic.Prism.init(_:)`() {
+        func `Optic.Prism.init(_: Optic<Source, Target, Focus, Replacement>.Isomorphism)`() {
             let isomorphism = Self.isomorphism
-            Self.record("Optic.Prism.init(_:)", expected: 1) {
+            Self.record("Optic.Prism.init(_: Optic<Source, Target, Focus, Replacement>.Isomorphism)", expected: 1) {
                 Benchmark.consume(Numbers.Prism(isomorphism))
             }
         }
@@ -97,6 +97,15 @@
         func `Optic.Prism.Sendable.identity`() {
             Self.record("Optic.Prism.Sendable.identity", expected: 2) {
                 Benchmark.consume(Numbers.Prism.Sendable.identity)
+            }
+        }
+
+        // CEILING: The match captures the extraction in one context; the embedding is kept as it is.
+        @Test
+        func `Optic.Prism.init(_: Sendable)`() {
+            let prism = Numbers.Prism.Sendable(embed: { $0 }, extract: { $0 })
+            Self.record("Optic.Prism.init(_: Sendable)", expected: 1) {
+                Benchmark.consume(Numbers.Prism(prism))
             }
         }
     }
