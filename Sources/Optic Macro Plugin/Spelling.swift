@@ -68,15 +68,19 @@
         static func unescapingLabels(_ source: String) -> String {
             var rest = Substring(source)
             var output = ""
+            var preceding: Character?
             while let open = rest.firstIndex(of: "`") {
                 let after = rest.index(after: open)
                 guard let close = rest[after...].firstIndex(of: "`") else { break }
                 let name = rest[after..<close]
-                output += rest[..<open]
+                let head = rest[..<open]
+                output += head
+                preceding = head.last { !$0.isWhitespace } ?? preceding
                 rest = rest[rest.index(after: close)...]
-                let preceding = output.last { !$0.isWhitespace }
                 let isLabel = (preceding == "(" || preceding == ",") && rest.first == ":"
-                output += isLabel && !["inout", "var", "let"].contains(name) ? String(name) : "`\(name)`"
+                let spelled = isLabel && !["inout", "var", "let"].contains(name) ? String(name) : "`\(name)`"
+                output += spelled
+                preceding = spelled.last { !$0.isWhitespace } ?? preceding
             }
             return output + rest
         }
