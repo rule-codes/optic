@@ -4,7 +4,9 @@
     import SwiftSyntaxMacros
 
     extension Prism {
-        struct Macro: MemberMacro, ExtensionMacro {}
+        struct Macro: MemberMacro, ExtensionMacro {
+            static var formatMode: FormatMode { .disabled }
+        }
     }
 
     extension Prism.Macro {

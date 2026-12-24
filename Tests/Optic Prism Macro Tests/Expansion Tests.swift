@@ -56,14 +56,12 @@
                         public var leaf: Optic<Node, Node, Int, Int>.Prism {
                         .init(
                             match: { whole in
-                                if case let .leaf(value0) = whole {
-                                    return .right(value0)
-                                }
-                                return .left(whole)
+                                if case let .leaf(value0) = whole { return .right(value0) }
+                    return .left(whole)
                             },
                             embed: Node.leaf
                         )
-                        }
+                    }
                     }
 
                     public nonisolated static var prisms: Prisms {
@@ -71,8 +69,7 @@
                     }
                 }
 
-                extension Node: nonisolated __OpticPrismAccessible {
-                }
+                extension Node: nonisolated __OpticPrismAccessible {}
                 """,
             macroSpecs: prismMacros,
             failureHandler: { failure in
@@ -92,7 +89,7 @@
                 enum Linear: ~Copyable {
 
                     nonisolated struct Prisms {
-
+                \("        ")
                     }
 
                     nonisolated static var prisms: Prisms {
@@ -100,8 +97,7 @@
                     }
                 }
 
-                extension Linear: nonisolated __OpticPrismAccessible {
-                }
+                extension Linear: nonisolated __OpticPrismAccessible {}
                 """,
             macroSpecs: prismMacros,
             failureHandler: { failure in

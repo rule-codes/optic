@@ -4,7 +4,9 @@
     import SwiftSyntaxMacros
 
     extension Fold {
-        struct Macro: MemberMacro {}
+        struct Macro: MemberMacro {
+            static var formatMode: FormatMode { .disabled }
+        }
     }
 
     extension Fold.Macro {
