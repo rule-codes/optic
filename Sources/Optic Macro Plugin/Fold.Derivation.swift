@@ -44,13 +44,8 @@
                 coproductCase.parameters.isEmpty
                 ? "Void"
                 : Spelling.type(coproductCase.payload, whole: whole)
-            let branches = analysis.cases.map { candidate in
-                candidate.conditional(
-                    candidate.name.text == name
-                        ? visitingBranch(candidate)
-                        : "case .\(candidate.name.text): return false"
-                )
-            }.joined(separator: "\n")
+            let others = analysis.cases.count > 1 ? "\ndefault: return false" : ""
+            let branches = coproductCase.conditional(visitingBranch(coproductCase)) + others
             return """
                 \(access)var \(name): Optic<\(whole), \(whole), \(payload), \(payload)>.Fold {
                     .init { whole, visit in

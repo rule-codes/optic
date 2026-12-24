@@ -123,13 +123,17 @@
                     return .left(\(value))
                     """
             }
-            let branches = analysis.cases.map { coproductCase in
-                coproductCase.conditional(
-                    coproductCase.name.text == selected.name.text
-                        ? matchingBranch(coproductCase)
-                        : unmatchedBranch(coproductCase)
-                )
-            }.joined(separator: "\n")
+            let others = analysis.cases.count > 1 ? "\ncase let other: return .left(other)" : ""
+            let branches =
+                rebuildsWhole
+                ? selected.conditional(matchingBranch(selected)) + others
+                : analysis.cases.map { coproductCase in
+                    coproductCase.conditional(
+                        coproductCase.name.text == selected.name.text
+                            ? matchingBranch(coproductCase)
+                            : unmatchedBranch(coproductCase)
+                    )
+                }.joined(separator: "\n")
             let switchValue =
                 analysis.isCopyableSuppressed
                 ? "consume \(value)"
