@@ -11,13 +11,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/optic", branch: "main")`
 - `.product(name: "Optic", package: "optic")`
 - `.product(name: "Optic Algebra Integration", package: "optic")`
-- `.product(name: "Optic Case Macro", package: "optic")`
-- `.product(name: "Optic Field Macro", package: "optic")`
-- `.product(name: "Optic Fold Macro", package: "optic")`
-- `.product(name: "Optic Isomorphism Macro", package: "optic")`
-- `.product(name: "Optic Lens Macro", package: "optic")`
-- `.product(name: "Optic Prism Macro", package: "optic")`
-- `.product(name: "Optic Traversal Macro", package: "optic")`
+- `.product(name: "Optic Case Macro", package: "optic")`, which needs `traits: ["Macro"]` on the `.package` line
+- `.product(name: "Optic Field Macro", package: "optic")`, which needs `traits: ["Macro"]` on the `.package` line
+- `.product(name: "Optic Fold Macro", package: "optic")`, which needs `traits: ["Macro"]` on the `.package` line
+- `.product(name: "Optic Isomorphism Macro", package: "optic")`, which needs `traits: ["Macro"]` on the `.package` line
+- `.product(name: "Optic Lens Macro", package: "optic")`, which needs `traits: ["Macro"]` on the `.package` line
+- `.product(name: "Optic Prism Macro", package: "optic")`, which needs `traits: ["Macro"]` on the `.package` line
+- `.product(name: "Optic Traversal Macro", package: "optic")`, which needs `traits: ["Macro"]` on the `.package` line
 
 ## Products
 
