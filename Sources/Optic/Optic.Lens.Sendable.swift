@@ -26,6 +26,7 @@ where
     Focus: Copyable & Escapable,
     Replacement: Copyable & Escapable
 {
+    @inlinable
     public func appending<NextFocus, NextReplacement>(
         _ next: Optic<Focus, Replacement, NextFocus, NextReplacement>.Lens.Sendable
     ) -> Optic<Source, Target, NextFocus, NextReplacement>.Lens.Sendable {
@@ -45,6 +46,7 @@ where
     Focus == Source,
     Replacement == Source
 {
+    @inlinable
     public static var identity: Self {
         .init(get: { $0 }, set: { _, replacement in replacement })
     }

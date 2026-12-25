@@ -26,6 +26,7 @@ where
     Focus: ~Copyable & Escapable,
     Replacement == Focus
 {
+    @inlinable
     public func appending<Next: ~Copyable & Escapable>(
         _ next: Optic<Focus, Focus, Next, Next>.Prism.Sendable
     ) -> Optic<Source, Source, Next, Next>.Prism.Sendable {
@@ -50,6 +51,7 @@ where
     Focus == Source,
     Replacement == Source
 {
+    @inlinable
     public static var identity: Self {
         .init(embed: { $0 }, extract: { $0 })
     }
