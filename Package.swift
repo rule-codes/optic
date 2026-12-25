@@ -35,6 +35,7 @@ let package = Package(
             url: "https://github.com/rule-codes/either",
             branch: "main"
         ),
+        .package(url: "https://github.com/rule-codes/pair", branch: "main"),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
         .package(url: "https://github.com/rule-codes/coproduct", branch: "main", traits: [.defaults, "Syntax"]),
     ],
@@ -64,6 +65,8 @@ let package = Package(
                 .target(name: "Optic"),
                 .product(name: "Algebra", package: "algebra", condition: .when(traits: ["Bifunctor"])),
                 .product(name: "Bifunctor", package: "bifunctor", condition: .when(traits: ["Bifunctor"])),
+                .product(name: "Either", package: "either", condition: .when(traits: ["Bifunctor"])),
+                .product(name: "Pair", package: "pair", condition: .when(traits: ["Bifunctor"])),
             ]
         ),
         .testTarget(
@@ -74,6 +77,8 @@ let package = Package(
                 .target(name: "Optic Isomorphism Macro"),
                 .target(name: "Optic Prism Macro"),
                 .product(name: "Algebra Test Support", package: "algebra"),
+                .product(name: "Either", package: "either", condition: .when(traits: ["Bifunctor"])),
+                .product(name: "Pair", package: "pair", condition: .when(traits: ["Bifunctor"])),
             ]
         ),
         .macro(
@@ -156,6 +161,8 @@ let package = Package(
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+                .product(name: "Algebra Shape Syntax", package: "algebra", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macro"])),
             ]
         ),
         .target(
@@ -174,6 +181,8 @@ let package = Package(
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+                .product(name: "Algebra Shape Syntax", package: "algebra", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macro"])),
             ]
         ),
         .target(
@@ -192,6 +201,8 @@ let package = Package(
                 .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
                 .product(name: "Compiler Test Support", package: "compiler"),
+                .product(name: "Either", package: "either", condition: .when(traits: ["Macro"])),
+                .target(name: "Optic", condition: .when(traits: ["Macro"])),
             ],
             resources: [.copy("Fixtures")],
             swiftSettings: [.enableExperimentalFeature("MoveOnlyTuples")]
@@ -211,6 +222,7 @@ let package = Package(
                 .target(name: "Optic Macro Plugin"),
                 .target(name: "Optic"),
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macro"])),
             ]
         ),
     ],

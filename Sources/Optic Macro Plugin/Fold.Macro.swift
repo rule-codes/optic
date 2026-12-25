@@ -4,12 +4,12 @@
     import SwiftSyntaxMacros
 
     extension Fold {
-        struct Macro: MemberMacro {
-            static var formatMode: FormatMode { .disabled }
-        }
+        struct Macro: MemberMacro {}
     }
 
     extension Fold.Macro {
+        static var formatMode: FormatMode { .disabled }
+
         static func expansion(
             of _: AttributeSyntax,
             providingMembersOf declaration: some DeclGroupSyntax,

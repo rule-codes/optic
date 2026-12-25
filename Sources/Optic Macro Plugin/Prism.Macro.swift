@@ -4,12 +4,12 @@
     import SwiftSyntaxMacros
 
     extension Prism {
-        struct Macro: MemberMacro, ExtensionMacro {
-            static var formatMode: FormatMode { .disabled }
-        }
+        struct Macro: MemberMacro, ExtensionMacro {}
     }
 
     extension Prism.Macro {
+        static var formatMode: FormatMode { .disabled }
+
         static func expansion(
             of _: AttributeSyntax,
             providingMembersOf declaration: some DeclGroupSyntax,
