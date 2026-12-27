@@ -1,4 +1,5 @@
 #if Macro
+    import SwiftSyntax
     import SwiftSyntaxBuilder
     import SwiftSyntaxMacroExpansion
     import SwiftSyntaxMacrosGenericTestSupport
@@ -210,5 +211,27 @@
                 Issue.record(Comment(rawValue: failure.message))
             }
         )
+    }
+
+    @Test
+    func `each branch of a nested #if has positions of its own, and the field after it goes on counting`() throws {
+        let declaration: DeclSyntax = """
+            struct Nested {
+                #if A
+                var a: Int
+                #if B
+                var b: Int
+                #endif
+                var c: Int
+                #endif
+                var d: Int
+            }
+            """
+        let structure = try #require(declaration.as(StructDeclSyntax.self))
+        let fields = Field.Derivation.expansion(of: structure)[0].description
+        let positions = ["a": "[-1, 0]", "b": "[-2, 0]", "c": "[-1, 1]", "d": "[0]"]
+        for (name, position) in positions {
+            #expect(fields.contains("let \(name) = Optic.Field(identity: .init(positions: \(position))"))
+        }
     }
 #endif

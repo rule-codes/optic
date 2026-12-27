@@ -17,10 +17,10 @@
             in _: some MacroExpansionContext
         ) throws(MacroExpansionErrorMessage) -> [DeclSyntax] {
             guard let declaration = declaration.as(EnumDeclSyntax.self) else {
-                throw MacroExpansionErrorMessage("@Folds applies to an enum declaration only.")
+                throw MacroExpansionErrorMessage(macro: "Folds", problem: "applies to an enum declaration only.")
             }
             if let problem = Coproduct.Analysis(declaration).problem(member: "folds") {
-                throw MacroExpansionErrorMessage("@Folds " + problem)
+                throw MacroExpansionErrorMessage(macro: "Folds", problem: problem)
             }
             return Fold.Derivation.expansion(of: declaration)
         }

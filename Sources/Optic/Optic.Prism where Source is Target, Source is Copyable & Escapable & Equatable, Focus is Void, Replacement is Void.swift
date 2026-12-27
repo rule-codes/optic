@@ -7,8 +7,8 @@ where
     Focus == Void,
     Replacement == Void
 {
-    public static func fixed(_ value: Source) -> Self {
-        precondition(value == value, "a fixed prism needs a value that equals itself")
+    public static func fixed(_ value: Source) -> Self? {
+        guard value == value else { return nil }
         return .init(
             match: { source in
                 source == value ? .right(()) : .left(source)

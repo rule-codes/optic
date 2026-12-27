@@ -14,7 +14,7 @@
             in _: some MacroExpansionContext
         ) throws(MacroExpansionErrorMessage) -> [DeclSyntax] {
             guard let declaration = declaration.as(StructDeclSyntax.self) else {
-                throw MacroExpansionErrorMessage("@Traversals applies to a struct declaration only.")
+                throw MacroExpansionErrorMessage(macro: "Traversals", problem: "applies to a struct declaration only.")
             }
             return Traversal.Derivation.expansion(of: declaration)
         }

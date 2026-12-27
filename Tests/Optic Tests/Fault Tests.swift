@@ -18,9 +18,8 @@ func `a raw value that the initializer changes does not match`() {
     #expect(!prism.matches("A"))
 }
 
-@Test(.timeLimit(.minutes(1)))
-func `a fixed prism refuses a value that is unequal to itself`() async {
-    await #expect(processExitsWith: .failure) {
-        _ = Optic<Double, Double, Void, Void>.Prism.fixed(.nan)
-    }
+@Test
+func `a value that is unequal to itself has no fixed prism`() {
+    #expect(Optic<Double, Double, Void, Void>.Prism.fixed(.nan) == nil)
+    #expect(Optic<Double, Double, Void, Void>.Prism.fixed(.infinity)?.matches(.infinity) == true)
 }

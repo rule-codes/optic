@@ -21,15 +21,17 @@
             }.joined(separator: "\n")
 
             return [
-                """
-                \(raw: access)nonisolated struct Folds {
-                    \(raw: Spelling.unescapingLabels(members))
-                }
+                DeclSyntax(
+                    source: """
+                        \(access)nonisolated struct Folds {
+                            \(Spelling.unescapingLabels(members))
+                        }
 
-                \(raw: access)nonisolated static var folds: Folds {
-                    Folds()
-                }
-                """
+                        \(access)nonisolated static var folds: Folds {
+                            Folds()
+                        }
+                        """
+                )
             ]
         }
 

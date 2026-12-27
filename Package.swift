@@ -87,7 +87,6 @@ let package = Package(
                 .product(name: "Coproduct Syntax", package: "coproduct", condition: .when(traits: ["Macro"])),
                 .product(name: "Algebra Shape Syntax", package: "algebra", condition: .when(traits: ["Macro"])),
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax", condition: .when(traits: ["Macro"])),
-                .product(name: "SwiftDiagnostics", package: "swift-syntax", condition: .when(traits: ["Macro"])),
                 .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macro"])),
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Macro"])),
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Macro"])),
@@ -127,6 +126,7 @@ let package = Package(
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Macro"])),
                 .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax", condition: .when(traits: ["Macro"])),
                 .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macro"])),
             ]
         ),
         .target(

@@ -118,8 +118,8 @@ extension `Optic Tests`.Unit {
     }
 
     @Test
-    fileprivate func `fixed Prism preserves mismatches`() {
-        let prism = Optic<Int, Int, Void, Void>.Prism.fixed(42)
+    fileprivate func `fixed Prism preserves mismatches`() throws {
+        let prism = try #require(Optic<Int, Int, Void, Void>.Prism.fixed(42))
 
         guard case .right = prism.match(42) else {
             Issue.record("Expected the fixed value to match")

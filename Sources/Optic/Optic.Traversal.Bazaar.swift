@@ -8,14 +8,14 @@ where
 {
     public struct Bazaar {
         public private(set) var focuses: [Focus]
-        private var _reconstruct: (consuming [Replacement]) -> Target
+        private let mapping: ([Focus], (consuming Focus) -> Replacement) -> Target
 
         public init(
             focuses: consuming [Focus],
-            reconstruct: @escaping (consuming [Replacement]) -> Target
+            map: @escaping ([Focus], (consuming Focus) -> Replacement) -> Target
         ) {
             self.focuses = focuses
-            self._reconstruct = reconstruct
+            self.mapping = map
         }
     }
 }
@@ -30,13 +30,6 @@ where
     public consuming func map(
         _ transform: (consuming Focus) -> Replacement
     ) -> Target {
-        _reconstruct(focuses.map(transform))
-    }
-
-    public consuming func reconstruct(
-        _ replacements: consuming [Replacement]
-    ) -> Target {
-        precondition(replacements.count == focuses.count)
-        return _reconstruct(replacements)
+        mapping(focuses, transform)
     }
 }

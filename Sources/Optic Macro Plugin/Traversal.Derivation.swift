@@ -11,10 +11,10 @@
         static func expansion(of structure: StructDeclSyntax) -> [DeclSyntax] {
             let analysis = Algebra.Shape.Syntax.Properties(structure, memberwise: .required)
             guard analysis.diagnostics.isEmpty else {
-                return [DeclSyntax(stringLiteral: "#error(\"@Traversals " + analysis.diagnostics.joined(separator: "; ") + "\")")]
+                return [DeclSyntax(source: "#error(\"@Traversals " + analysis.diagnostics.joined(separator: "; ") + "\")")]
             }
             guard Attribute.names(structure.attributes).contains("Lenses") else {
-                return ["#error(\"@Traversals requires @Lenses on the same source declaration; it cannot attach a macro to its own type.\")"]
+                return [DeclSyntax(source: "#error(\"@Traversals requires @Lenses on the same source declaration; it cannot attach a macro to its own type.\")")]
             }
             let whole = structure.name.text
             let type = Access(type: structure.modifiers)
@@ -60,7 +60,7 @@
             }
             return [
                 DeclSyntax(
-                    stringLiteral: """
+                    source: """
                         \(isolation)\(access)struct Traversals {
                             \(members.joined(separator: "\n"))
                         }
@@ -71,7 +71,7 @@
         }
 
         private static func element(of type: String) -> String? {
-            let syntax = TypeSyntax(stringLiteral: type)
+            let syntax = TypeSyntax(source: type)
             if let array = syntax.as(ArrayTypeSyntax.self) { return array.element.trimmedDescription }
             let clause: GenericArgumentClauseSyntax?
             if let identifier = syntax.as(IdentifierTypeSyntax.self), identifier.name.text == "Array" {

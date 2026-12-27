@@ -30,7 +30,7 @@
                 let referencing = Set(
                     fields.filter { field in
                         parameter.map {
-                            references($0, in: field.type) || Spelling.mentions(field.type, any: dependent)
+                            Spelling.references($0, in: field.type) || Spelling.mentions(field.type, any: dependent)
                         } ?? false
                     }.map(\.name)
                 )
@@ -99,18 +99,20 @@
                     }.joined(separator: "\n")
 
                 return [
-                    """
-                    \(raw: isolation)\(raw: access)struct Lenses {
-                        \(raw: Spelling.unescapingLabels(properties))
-                    }
+                    DeclSyntax(
+                        source: """
+                            \(isolation)\(access)struct Lenses {
+                                \(Spelling.unescapingLabels(properties))
+                            }
 
-                    \(raw: isolation)\(raw: access)static var lenses: Lenses {
-                        Lenses()
-                    }
-                    """
+                            \(isolation)\(access)static var lenses: Lenses {
+                                Lenses()
+                            }
+                            """
+                    )
                 ]
             } catch {
-                return [DeclSyntax(stringLiteral: "#error(\(String(reflecting: String(describing: error))))")]
+                return [DeclSyntax(source: "#error(\(String(reflecting: String(describing: error))))")]
             }
         }
 
@@ -120,10 +122,6 @@
 
         private static func suppressesCopyable(_ structure: StructDeclSyntax) -> Bool {
             structure.inheritanceClause?.inheritedTypes.contains { $0.type.trimmedDescription == "~Copyable" } ?? false
-        }
-
-        private static func references(_ name: String, in type: String) -> Bool {
-            !Algebra.Shape.Syntax.Expression.references(in: TypeSyntax(stringLiteral: type), parameters: [name]).isEmpty
         }
     }
 #endif

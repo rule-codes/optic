@@ -80,10 +80,7 @@ extension `Optic Tests`.Unit {
     fileprivate func `traversal consumes a noncopyable nonescapable source`() {
         let traversal = Optic<ScopedValue, LinearResult, Int, String>.Traversal(
             decompose: { source in
-                .init(
-                    focuses: [source.value, source.value + 1],
-                    reconstruct: { .init(value: $0.count) }
-                )
+                .init(focuses: [source.value, source.value + 1], map: { .init(value: $0.map($1).count) })
             }
         )
 

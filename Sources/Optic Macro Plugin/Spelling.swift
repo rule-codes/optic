@@ -1,4 +1,5 @@
 #if Macro
+    import Algebra_Shape_Syntax
     import SwiftSyntax
 
     enum Spelling {}
@@ -43,7 +44,11 @@
         }
 
         static func mentions(_ type: String, any names: Set<String>) -> Bool {
-            TypeSyntax(stringLiteral: type).tokens(viewMode: .sourceAccurate).contains { names.contains($0.text) }
+            TypeSyntax(source: type).tokens(viewMode: .sourceAccurate).contains { names.contains($0.text) }
+        }
+
+        static func references(_ parameter: String, in type: String) -> Bool {
+            !Algebra.Shape.Syntax.Expression.references(in: TypeSyntax(source: type), parameters: [parameter]).isEmpty
         }
 
         static func concealed(in members: MemberBlockItemListSyntax) -> Set<String> {
@@ -70,13 +75,13 @@
             var output = ""
             var preceding: Character?
             while let open = rest.firstIndex(of: "`") {
-                let after = rest.index(after: open)
-                guard let close = rest[after...].firstIndex(of: "`") else { break }
-                let name = rest[after..<close]
+                let quoted = rest[open...].dropFirst()
+                guard let close = quoted.firstIndex(of: "`") else { break }
+                let name = quoted[..<close]
                 let head = rest[..<open]
                 output += head
                 preceding = head.last { !$0.isWhitespace } ?? preceding
-                rest = rest[rest.index(after: close)...]
+                rest = quoted[close...].dropFirst()
                 let isLabel = (preceding == "(" || preceding == ",") && rest.first == ":"
                 let spelled = isLabel && !["inout", "var", "let"].contains(name) ? String(name) : "`\(name)`"
                 output += spelled

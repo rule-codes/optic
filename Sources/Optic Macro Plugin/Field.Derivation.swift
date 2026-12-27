@@ -12,9 +12,7 @@
             declaredBy structure: StructDeclSyntax
         ) -> [ExtensionDeclSyntax] {
             let conformance = Attribute.globalActor(of: structure).map { "\($0) __OpticFieldAccessible" } ?? "__OpticFieldAccessible"
-            let declaration: DeclSyntax = """
-                extension \(type.trimmed): \(raw: conformance) {}
-                """
+            let declaration = DeclSyntax(source: "extension \(type.trimmedDescription): \(conformance) {}")
             return declaration.as(ExtensionDeclSyntax.self).map { [$0] } ?? []
         }
 
@@ -30,26 +28,32 @@
             let isolated = Attribute.globalActor(of: structure).map { "\($0) " } ?? ""
             let unwarned = scan.deprecated ? "@available(*, deprecated) " : ""
             return [
-                """
-                \(raw: isolated)\(raw: access)struct Fields {
-                    \(raw: members.joined(separator: "\n"))\(raw: initializer)
-                }
-                """,
-                """
-                \(raw: isolated)\(raw: access)static var fields: Fields {
-                    Fields()
-                }
-                """,
-                """
-                #if !hasFeature(Embedded)
-                \(raw: unwarned)\(raw: isolated)\(raw: access)static func __fieldIdentity(of keyPath: Swift::AnyKeyPath) -> __OpticFieldIdentity? {
-                    \(raw: (identities + ["return nil"]).joined(separator: "\n"))
-                }
-                \(raw: unwarned)\(raw: isolated)\(raw: access)static func __fieldName(of keyPath: Swift::AnyKeyPath) -> Swift::String? {
-                    \(raw: (names + ["return nil"]).joined(separator: "\n"))
-                }
-                #endif
-                """,
+                DeclSyntax(
+                    source: """
+                        \(isolated)\(access)struct Fields {
+                            \(members.joined(separator: "\n"))\(initializer)
+                        }
+                        """
+                ),
+                DeclSyntax(
+                    source: """
+                        \(isolated)\(access)static var fields: Fields {
+                            Fields()
+                        }
+                        """
+                ),
+                DeclSyntax(
+                    source: """
+                        #if !hasFeature(Embedded)
+                        \(unwarned)\(isolated)\(access)static func __fieldIdentity(of keyPath: Swift::AnyKeyPath) -> __OpticFieldIdentity? {
+                            \((identities + ["return nil"]).joined(separator: "\n"))
+                        }
+                        \(unwarned)\(isolated)\(access)static func __fieldName(of keyPath: Swift::AnyKeyPath) -> Swift::String? {
+                            \((names + ["return nil"]).joined(separator: "\n"))
+                        }
+                        #endif
+                        """
+                ),
             ]
         }
 

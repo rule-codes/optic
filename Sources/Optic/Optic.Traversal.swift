@@ -44,23 +44,9 @@ extension Optic.Traversal {
     ) -> Optic<Source, Target, NextFocus, NextReplacement>.Traversal {
         .init { source in
             let outer = first.decompose(source)
-            let inners = outer.focuses.map(second.decompose)
-            let focuses = inners.flatMap(\.focuses)
-
             return .init(
-                focuses: focuses,
-                reconstruct: { replacements in
-                    var offset = 0
-                    let middle = inners.map { inner in
-                        let end = offset + inner.focuses.count
-                        precondition(end <= replacements.endIndex)
-                        let slice = Array(replacements[offset..<end])
-                        offset = end
-                        return inner.reconstruct(slice)
-                    }
-                    precondition(offset == replacements.endIndex)
-                    return outer.reconstruct(middle)
-                }
+                focuses: outer.focuses.flatMap { second.decompose($0).focuses },
+                map: { _, transform in outer.map { second.map($0, transform) } }
             )
         }
     }
@@ -97,7 +83,7 @@ where
 {
     public static var each: Self {
         .init { source in
-            .init(focuses: source, reconstruct: { $0 })
+            .init(focuses: source, map: { $0.map($1) })
         }
     }
 }
@@ -110,13 +96,7 @@ where
 {
     public static var identity: Self {
         .init { source in
-            .init(
-                focuses: [source],
-                reconstruct: { replacements in
-                    precondition(replacements.count == 1)
-                    return replacements[0]
-                }
-            )
+            .init(focuses: [source], map: { $1(source) })
         }
     }
 }
@@ -124,26 +104,15 @@ where
 extension Optic.Traversal {
     public init(_ isomorphism: Optic<Source, Target, Focus, Replacement>.Isomorphism) {
         self.init { source in
-            .init(
-                focuses: [isomorphism.forward(source)],
-                reconstruct: { replacements in
-                    precondition(replacements.count == 1)
-                    return isomorphism.backward(replacements[0])
-                }
-            )
+            let focus = isomorphism.forward(source)
+            return .init(focuses: [focus], map: { isomorphism.backward($1(focus)) })
         }
     }
 
     public init(_ lens: Optic<Source, Target, Focus, Replacement>.Lens) {
         self.init { source in
             let (focus, reconstruct) = lens.decompose(source)
-            return .init(
-                focuses: [focus],
-                reconstruct: { replacements in
-                    precondition(replacements.count == 1)
-                    return reconstruct(replacements[0])
-                }
-            )
+            return .init(focuses: [focus], map: { reconstruct($1(focus)) })
         }
     }
 }
@@ -155,16 +124,10 @@ where Target: Copyable {
             let result = prism.match(source)
             switch result {
             case .left(let target):
-                return .init(focuses: [], reconstruct: { _ in target })
+                return .init(focuses: [], map: { _, _ in target })
 
             case .right(let focus):
-                return .init(
-                    focuses: [focus],
-                    reconstruct: { replacements in
-                        precondition(replacements.count == 1)
-                        return prism.embed(replacements[0])
-                    }
-                )
+                return .init(focuses: [focus], map: { prism.embed($1(focus)) })
             }
         }
     }
@@ -174,16 +137,10 @@ where Target: Copyable {
             let decomposition = affine.decompose(source)
             switch decomposition {
             case .left(let target):
-                return .init(focuses: [], reconstruct: { _ in target })
+                return .init(focuses: [], map: { _, _ in target })
 
             case .right((let focus, let reconstruct)):
-                return .init(
-                    focuses: [focus],
-                    reconstruct: { replacements in
-                        precondition(replacements.count == 1)
-                        return reconstruct(replacements[0])
-                    }
-                )
+                return .init(focuses: [focus], map: { reconstruct($1(focus)) })
             }
         }
     }
@@ -200,19 +157,9 @@ where
         modify: @escaping (Source, (Focus) -> Focus) -> Source
     ) {
         self.init { source in
-            let focuses = get(source)
-            return .init(
-                focuses: focuses,
-                reconstruct: { replacements in
-                    var index = 0
-                    let target = modify(source) { _ in
-                        defer { index += 1 }
-                        precondition(index < replacements.count)
-                        return replacements[index]
-                    }
-                    precondition(index == replacements.count)
-                    return target
-                }
+            .init(
+                focuses: get(source),
+                map: { _, transform in modify(source) { transform($0) } }
             )
         }
     }

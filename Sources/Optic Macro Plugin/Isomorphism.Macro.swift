@@ -15,11 +15,11 @@
             in _: some MacroExpansionContext
         ) throws(MacroExpansionErrorMessage) -> [DeclSyntax] {
             guard let declaration = declaration.as(StructDeclSyntax.self) else {
-                throw MacroExpansionErrorMessage("@Isomorphism applies to a struct declaration only.")
+                throw MacroExpansionErrorMessage(macro: "Isomorphism", problem: "applies to a struct declaration only.")
             }
             let analysis = Algebra.Shape.Syntax.Properties(declaration, memberwise: .required)
             if let diagnostic = analysis.diagnostics.first {
-                throw MacroExpansionErrorMessage("@Isomorphism " + diagnostic + ".")
+                throw MacroExpansionErrorMessage(macro: "Isomorphism", problem: diagnostic + ".")
             }
             return Isomorphism.Derivation.expansion(analysis)
         }

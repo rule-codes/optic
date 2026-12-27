@@ -110,7 +110,7 @@
             #expect(traversal.map(traversal.map(source, { $0 + 1 }), { $0 * 2 }).elementsEqual(traversal.map(source, { ($0 + 1) * 2 })))
             let bazaar = traversal.decompose(source)
             #expect(bazaar.focuses.count == source.count)
-            #expect(bazaar.reconstruct(source).elementsEqual(source))
+            #expect(bazaar.map { $0 }.elementsEqual(source))
         }
     }
     @Test func `the unit and zero isomorphisms of two empty sides have one name each`() {

@@ -12,7 +12,7 @@ extension `Traversal Tests`.Unit {
             decompose: { source in
                 .init(
                     focuses: source.values,
-                    reconstruct: { Inventory<String>(values: $0, label: source.label) }
+                    map: { focuses, transform in Inventory<String>(values: focuses.map(transform), label: source.label) }
                 )
             }
         )
@@ -43,14 +43,25 @@ extension `Traversal Tests`.Unit {
         #expect(traversal.map(source) { "\($0)" } == Inventory(values: [], label: "empty"))
     }
 
-    @Test(.timeLimit(.minutes(1)))
-    fileprivate func `a traversal whose modify skips a focus stops the program`() async {
-        await #expect(processExitsWith: .failure) {
-            let skipping = Optic<[Int], [Int], Int, Int>.Traversal(
-                get: { $0 },
-                modify: { source, _ in source }
-            )
-            _ = skipping.map([1, 2]) { $0 + 1 }
+    @Test
+    fileprivate func `mapping gives what the given modify gives, also where it skips a focus`() {
+        let last = Optic<[Int], [Int], Int, Int>.Traversal(
+            get: { $0 },
+            modify: { source, transform in source.dropLast() + source.suffix(1).map(transform) }
+        )
+        #expect(last.map([1, 2]) { $0 + 1 } == [1, 3])
+        #expect(last.appending(.identity).map([1, 2]) { $0 + 1 } == [1, 3])
+    }
+
+    @Test
+    fileprivate func `a composed traversal hands each focus to the transform once and in order`() {
+        let words = Optic<[[Int]], [[Int]], [Int], [Int]>.Traversal.each.appending(.each)
+        var seen: [Int] = []
+        let result = words.map([[1, 2], [], [3]]) { focus in
+            seen.append(focus)
+            return seen.count * 10
         }
+        #expect(seen == [1, 2, 3])
+        #expect(result == [[10, 20], [], [30]])
     }
 }

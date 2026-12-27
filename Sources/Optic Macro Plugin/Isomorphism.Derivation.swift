@@ -55,7 +55,7 @@
                     structure.genericWhereClause == nil,
                     fields.allSatisfy({ field in
                         field.type == parameter
-                            || (!references(parameter, in: field.type) && !Spelling.mentions(field.type, any: dependent))
+                            || (!Spelling.references(parameter, in: field.type) && !Spelling.mentions(field.type, any: dependent))
                     }),
                     fields.contains(where: { $0.type == parameter })
                 {
@@ -99,23 +99,21 @@
 
                 let properties = members.joined(separator: "\n\n")
                 return [
-                    """
-                    \(raw: isolation)\(raw: access)struct Isomorphisms {
-                        \(raw: properties)
-                    }
+                    DeclSyntax(
+                        source: """
+                            \(isolation)\(access)struct Isomorphisms {
+                                \(properties)
+                            }
 
-                    \(raw: isolation)\(raw: access)static var isomorphisms: Isomorphisms {
-                        Isomorphisms()
-                    }
-                    """
+                            \(isolation)\(access)static var isomorphisms: Isomorphisms {
+                                Isomorphisms()
+                            }
+                            """
+                    )
                 ]
             } catch {
-                return [DeclSyntax(stringLiteral: "#error(\(String(reflecting: String(describing: error))))")]
+                return [DeclSyntax(source: "#error(\(String(reflecting: String(describing: error))))")]
             }
-        }
-
-        private static func references(_ name: String, in type: String) -> Bool {
-            !Algebra.Shape.Syntax.Expression.references(in: TypeSyntax(stringLiteral: type), parameters: [name]).isEmpty
         }
     }
 #endif

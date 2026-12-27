@@ -31,7 +31,7 @@
                     else { continue }
                     let positions: Swift::String
                     if let clause {
-                        positions = "[\(-(clause + 1)), \(index)]"
+                        positions = "[\(~clause), \(index)]"
                         index += 1
                     } else {
                         positions = "[\(position)]"
@@ -70,18 +70,12 @@
                 clauses += 1
                 let condition = clause.condition.map { " \($0.trimmedDescription)" } ?? ""
                 let header = "\(clause.poundKeyword.text)\(condition)"
-                var inner = self
-                inner.members = []
-                inner.identities = []
-                inner.names = []
+                members.append(header)
+                identities.append(header)
+                names.append(header)
                 if case .decls(let declarations)? = clause.elements {
-                    inner.visit(declarations, clause: number)
+                    visit(declarations, clause: number)
                 }
-                clauses = inner.clauses
-                deprecated = inner.deprecated
-                members += [header] + inner.members
-                identities += [header] + inner.identities
-                names += [header] + inner.names
             }
             members.append("#endif")
             identities.append("#endif")

@@ -85,15 +85,15 @@
         @Test
         func `Optic.Traversal.init(decompose:)`() {
             Self.record("Optic.Traversal.init(decompose:)", expected: 0) {
-                Benchmark.consume(Numbers.Traversal(decompose: { .init(focuses: [$0], reconstruct: { $0[0] }) }))
+                Benchmark.consume(Numbers.Traversal(decompose: { focus in .init(focuses: [focus], map: { $1(focus) }) }))
             }
         }
 
-        // CEILING: The focuses, their array of replacements and the closures of the decomposition each take an allocation.
+        // CEILING: The decomposition makes the array of focuses and the closure that rebuilds the target.
         @Test
         func `Optic.Traversal.Bazaar.map(_:)`() {
             let traversal = Self.traversal
-            Self.record("Optic.Traversal.Bazaar.map(_:)", expected: 4) {
+            Self.record("Optic.Traversal.Bazaar.map(_:)", expected: 2) {
                 Benchmark.consume(traversal.decompose(1).map { $0 })
             }
         }
@@ -116,29 +116,29 @@
             }
         }
 
-        // CEILING: The focuses, their array of replacements and the closures of the decomposition each take an allocation.
+        // CEILING: The decomposition makes the array of focuses and the closure that rebuilds the target.
         @Test
         func `Optic.Traversal.map(_:_:)`() {
             let traversal = Self.traversal
-            Self.record("Optic.Traversal.map(_:_:)", expected: 4) {
+            Self.record("Optic.Traversal.map(_:_:)", expected: 2) {
                 Benchmark.consume(traversal.map(1) { $0 })
             }
         }
 
-        // CEILING: The focuses, their array of replacements and the closures of the decomposition each take an allocation.
+        // CEILING: The decomposition makes the array of focuses and the closure that rebuilds the target.
         @Test
         func `Optic.Traversal.modify(_:_:)`() {
             let traversal = Self.traversal
-            Self.record("Optic.Traversal.modify(_:_:)", expected: 4) {
+            Self.record("Optic.Traversal.modify(_:_:)", expected: 2) {
                 Benchmark.consume(traversal.modify(1) { $0 })
             }
         }
 
-        // CEILING: The focuses, their array of replacements and the closures of the decomposition each take an allocation.
+        // CEILING: The decomposition makes the array of focuses and the closure that rebuilds the target.
         @Test
         func `Optic.Traversal.set(_:_:)`() {
             let traversal = Self.traversal
-            Self.record("Optic.Traversal.set(_:_:)", expected: 4) {
+            Self.record("Optic.Traversal.set(_:_:)", expected: 2) {
                 Benchmark.consume(traversal.set(1, 2))
             }
         }

@@ -1,0 +1,30 @@
+[
+  {
+    "place": "Sources/Optic Macro Plugin/DeclSyntax.swift init unseen",
+    "digest": "bbfd4369371f5320-43a550bc0e648bc7",
+    "claim": "safe",
+    "reason": "The call takes every String: swift-syntax parses the text, and wrong Swift gives a tree that holds the errors, never a stop. `init(source:)` hands `source` over unchanged; its callers hand over the text of a derived declaration.",
+    "writer": 9992
+  },
+  {
+    "place": "Sources/Optic Macro Plugin/MacroExpansionErrorMessage.swift init unseen",
+    "digest": "98f2f20e4df3d290-6aafca4ae452f281",
+    "claim": "safe",
+    "reason": "The initializer of swift-syntax only stores its String, and `init(macro:problem:)` hands it one made by joining `macro` and `problem`, so every value is taken.",
+    "writer": 9992
+  },
+  {
+    "place": "Sources/Optic Macro Plugin/Spelling.swift type unseen",
+    "digest": "38cec630aedcf63d-1f8b5feba60686c9",
+    "claim": "safe",
+    "reason": "`Rewriter.init(_:)` stores `whole`, which takes every String, and then calls `super.init()` of SyntaxRewriter, which has no condition: it only stores the default view mode and no arena.",
+    "writer": 9992
+  },
+  {
+    "place": "Sources/Optic Macro Plugin/TypeSyntax.swift init unseen",
+    "digest": "2291c2bec2ae9711-e0d528f0d09661e3",
+    "claim": "safe",
+    "reason": "The call takes every String: swift-syntax parses the text, and wrong Swift gives a tree that holds the errors, never a stop. `init(source:)` hands `source` over unchanged; its callers hand over the spelling of a type that the program wrote.",
+    "writer": 9992
+  }
+]

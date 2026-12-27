@@ -17,10 +17,10 @@
             in context: some MacroExpansionContext
         ) throws(MacroExpansionErrorMessage) -> [DeclSyntax] {
             guard let declaration = declaration.as(EnumDeclSyntax.self) else {
-                throw MacroExpansionErrorMessage("@Prisms applies to an enum declaration only.")
+                throw MacroExpansionErrorMessage(macro: "Prisms", problem: "applies to an enum declaration only.")
             }
             if let problem = Coproduct.Analysis(declaration).problem(member: "prisms") {
-                throw MacroExpansionErrorMessage("@Prisms " + problem)
+                throw MacroExpansionErrorMessage(macro: "Prisms", problem: problem)
             }
             return Prism.Derivation.expansion(of: declaration.publicized(by: context.lexicalContext))
         }

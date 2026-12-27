@@ -30,15 +30,17 @@
             }.joined(separator: "\n")
 
             return [
-                """
-                \(raw: access)nonisolated struct Cases {
-                    \(raw: Spelling.unescapingLabels(members))
-                }
+                DeclSyntax(
+                    source: """
+                        \(access)nonisolated struct Cases {
+                            \(Spelling.unescapingLabels(members))
+                        }
 
-                \(raw: access)nonisolated static var cases: Cases {
-                    Cases()
-                }
-                """
+                        \(access)nonisolated static var cases: Cases {
+                            Cases()
+                        }
+                        """
+                )
             ]
         }
     }

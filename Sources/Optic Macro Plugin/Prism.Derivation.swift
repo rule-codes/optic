@@ -12,9 +12,7 @@
             of type: some TypeSyntaxProtocol
         ) -> [ExtensionDeclSyntax] {
 
-            let declaration: DeclSyntax = """
-                extension \(type.trimmed): nonisolated __OpticPrismAccessible {}
-                """
+            let declaration = DeclSyntax(source: "extension \(type.trimmedDescription): nonisolated __OpticPrismAccessible {}")
             return declaration.as(ExtensionDeclSyntax.self).map { [$0] } ?? []
         }
 
@@ -31,16 +29,20 @@
             }.joined(separator: "\n")
 
             return [
-                """
-                \(raw: access)nonisolated struct Prisms {
-                    \(raw: Spelling.unescapingLabels(members))
-                }
-                """,
-                """
-                \(raw: access)nonisolated static var prisms: Prisms {
-                    Prisms()
-                }
-                """,
+                DeclSyntax(
+                    source: """
+                        \(access)nonisolated struct Prisms {
+                            \(Spelling.unescapingLabels(members))
+                        }
+                        """
+                ),
+                DeclSyntax(
+                    source: """
+                        \(access)nonisolated static var prisms: Prisms {
+                            Prisms()
+                        }
+                        """
+                ),
             ]
         }
 

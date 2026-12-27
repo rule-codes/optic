@@ -27,10 +27,10 @@
             in _: some MacroExpansionContext
         ) throws(MacroExpansionErrorMessage) -> [DeclSyntax] {
             guard let declaration = declaration.as(EnumDeclSyntax.self) else {
-                throw MacroExpansionErrorMessage("@Cases applies to an enum declaration only.")
+                throw MacroExpansionErrorMessage(macro: "Cases", problem: "applies to an enum declaration only.")
             }
             if let problem = Coproduct.Analysis(declaration).problem(member: "cases") ?? missing(in: declaration) {
-                throw MacroExpansionErrorMessage("@Cases " + problem)
+                throw MacroExpansionErrorMessage(macro: "Cases", problem: problem)
             }
             return Case.Derivation.expansion(of: declaration)
         }
