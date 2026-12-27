@@ -76,7 +76,7 @@ let package = Package(
                 .target(name: "Optic Lens Macro"),
                 .target(name: "Optic Isomorphism Macro"),
                 .target(name: "Optic Prism Macro"),
-                .product(name: "Algebra Test Support", package: "algebra"),
+                .product(name: "Algebra Test Support", package: "algebra", condition: .when(traits: ["Bifunctor"])),
                 .product(name: "Either", package: "either", condition: .when(traits: ["Bifunctor"])),
                 .product(name: "Pair", package: "pair", condition: .when(traits: ["Bifunctor"])),
             ]
@@ -107,8 +107,8 @@ let package = Package(
             dependencies: [
                 .target(name: "Optic Case Macro"),
                 .target(name: "Optic Macro Plugin"),
-                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax", condition: .when(traits: ["Macro"])),
             ]
         ),
         .target(
@@ -124,9 +124,9 @@ let package = Package(
                 .target(name: "Optic Field Macro"),
                 .target(name: "Optic Macro Plugin"),
                 .target(name: "Optic"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax", condition: .when(traits: ["Macro"])),
             ]
         ),
         .target(
@@ -141,8 +141,8 @@ let package = Package(
             dependencies: [
                 .target(name: "Optic Fold Macro"),
                 .target(name: "Optic Macro Plugin"),
-                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax", condition: .when(traits: ["Macro"])),
             ]
         ),
         .target(
@@ -158,9 +158,9 @@ let package = Package(
                 .target(name: "Optic Isomorphism Macro"),
                 .target(name: "Optic Macro Plugin"),
                 .target(name: "Optic"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax", condition: .when(traits: ["Macro"])),
                 .product(name: "Algebra Shape Syntax", package: "algebra", condition: .when(traits: ["Macro"])),
                 .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macro"])),
             ]
@@ -178,9 +178,9 @@ let package = Package(
                 .target(name: "Optic Lens Macro"),
                 .target(name: "Optic Macro Plugin"),
                 .target(name: "Optic"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax", condition: .when(traits: ["Macro"])),
                 .product(name: "Algebra Shape Syntax", package: "algebra", condition: .when(traits: ["Macro"])),
                 .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macro"])),
             ]
@@ -197,9 +197,9 @@ let package = Package(
             dependencies: [
                 .target(name: "Optic Prism Macro"),
                 .target(name: "Optic Macro Plugin"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax", condition: .when(traits: ["Macro"])),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax", condition: .when(traits: ["Macro"])),
                 .product(name: "Compiler Test Support", package: "compiler"),
                 .product(name: "Either", package: "either", condition: .when(traits: ["Macro"])),
                 .target(name: "Optic", condition: .when(traits: ["Macro"])),
@@ -221,7 +221,7 @@ let package = Package(
                 .target(name: "Optic Traversal Macro"),
                 .target(name: "Optic Macro Plugin"),
                 .target(name: "Optic"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Macro"])),
                 .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macro"])),
             ]
         ),
