@@ -1,6 +1,7 @@
 #if os(macOS)
     import Compiler_Test_Support
     import Foundation
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension `Optic Tests`.Integration {
@@ -27,7 +28,7 @@
             #expect(run.succeeded, "Fixture did not typecheck:\n\(run.output)")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         fileprivate func `relaxing either result position loses nonescapable inputs`() throws {
             let fixtures = try #require(Bundle.module.resourceURL).appendingPathComponent("Fixtures")
             let products = try Compiler.Products(holding: "Either", above: Bundle.module)
