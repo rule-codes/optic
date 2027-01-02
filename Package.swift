@@ -21,6 +21,7 @@ let package = Package(
         .library(name: "Optic Isomorphism Macro", targets: ["Optic Isomorphism Macro"]),
         .library(name: "Optic Lens Macro", targets: ["Optic Lens Macro"]),
         .library(name: "Optic Prism Macro", targets: ["Optic Prism Macro"]),
+        .library(name: "Optic Test Support", targets: ["Optic Test Support"]),
         .library(name: "Optic Traversal Macro", targets: ["Optic Traversal Macro"]),
     ],
     traits: [
@@ -49,10 +50,19 @@ let package = Package(
             path: "Sources/Optic",
             swiftSettings: [.enableExperimentalFeature("MoveOnlyTuples")]
         ),
+        .target(
+            name: "Optic Test Support",
+            dependencies: [
+                .target(name: "Optic"),
+                .product(name: "Algebra Test Support", package: "algebra"),
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Optic Tests",
             dependencies: [
                 .target(name: "Optic"),
+                .target(name: "Optic Test Support"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Compiler Test Support", package: "compiler"),
                 .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
